@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7f2">
+  <meta name="description" content="A closer look at Chopperla Santosh's backend, caching, networking, and authentication projects.">
+  <link rel="canonical" href="./">
+  <title>Projects — Chopperla Santosh</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+  <script src="../app.js" defer></script>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <a class="wordmark" href="../" aria-label="Chopperla Santosh, home">cs<span>.</span></a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a class="nav-link nav-home" href="../">Home</a>
+        <a class="nav-link active" href="./" aria-current="page">Projects</a>
+        <a class="nav-link" href="../blog/">Writing</a>
+        <a class="nav-link" href="../contact/">Contact</a>
+      </nav>
+      <div class="header-actions">
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme"><i class="ri-moon-line" aria-hidden="true"></i></button>
+        <a class="header-cta" href="mailto:ch.santosh2021@gmail.com">Let’s talk <i class="ri-arrow-up-right-line" aria-hidden="true"></i></a>
+      </div>
+    </header>
+
+    <main>
+      <section class="page-hero projects-hero">
+        <p class="eyebrow"><span class="status-dot"></span> Selected projects</p>
+        <h1>Built to solve<br><span class="accent-text">real problems.</span></h1>
+        <p class="hero-lede">A closer look at the systems I’ve built, the choices behind them, and what I learned along the way.</p>
+        <nav class="project-jump" aria-label="Jump to a project">
+          <a href="#gork">Gork <i class="ri-arrow-down-line" aria-hidden="true"></i></a>
+          <a href="#adalife">AdaLife <i class="ri-arrow-down-line" aria-hidden="true"></i></a>
+          <a href="#gop2p">GoP2P <i class="ri-arrow-down-line" aria-hidden="true"></i></a>
+          <a href="#authforge">AuthForge <i class="ri-arrow-down-line" aria-hidden="true"></i></a>
+        </nav>
+      </section>
+
+      <div class="project-detail-list">
+        <article class="project-detail project-featured" id="gork">
+          <div class="project-detail-heading">
+            <div>
+              <p class="eyebrow">01 · Performance</p>
+              <h2>Gork</h2>
+              <p class="project-kicker">Distributed API load testing &amp; telemetry CLI</p>
+            </div>
+            <a class="detail-github" href="https://github.com/WebProject05/Gork" target="_blank" rel="noreferrer">View on GitHub <i class="ri-arrow-up-right-line" aria-hidden="true"></i></a>
+          </div>
+          <p class="detail-summary">Gork is a Go-based HTTP/HTTPS load-testing tool that measures server capacity while showing where time is spent in each request. Its load generator is designed to stay fast and predictable under pressure.</p>
+          <div class="detail-columns">
+            <div>
+              <h3>How it works</h3>
+              <p>Concurrent goroutine worker pools generate traffic while connection pooling and <code>sync.Pool</code> reuse resources. This reaches 100k+ requests per second with more than 99.7% socket reuse.</p>
+              <p>A custom online, 1,000-bucket logarithmic histogram records latency with zero heap allocations at 27 ns/op. Each worker keeps a deterministic memory footprint of about 8 KB.</p>
+            </div>
+            <div>
+              <h3>What it measures</h3>
+              <p>Go’s <code>net/http/httptrace</code> separates DNS lookup, TCP connection, TLS handshake, time to first byte, and response transfer. Breakpoint stress tests help find saturation limits alongside p50, p95, and p99 latency.</p>
+              <div class="tag-row"><span>Go</span><span>HTTP/HTTPS</span><span>Concurrency</span><span>Telemetry</span></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="project-detail project-green" id="adalife">
+          <div class="project-detail-heading">
+            <div>
+              <p class="eyebrow">02 · Distributed systems</p>
+              <h2>AdaLife</h2>
+              <p class="project-kicker">Distributed edge caching with deep reinforcement learning</p>
+            </div>
+            <a class="detail-github" href="https://github.com/WebProject05/CachingSim" target="_blank" rel="noreferrer">View on GitHub <i class="ri-arrow-up-right-line" aria-hidden="true"></i></a>
+          </div>
+          <p class="detail-summary">AdaLife models edge caches serving files close to users. A high-throughput Go simulator handles cache state and request traffic; a Python/PyTorch SMDP-DDQL agent makes cache-admission decisions over gRPC and Protocol Buffers.</p>
+          <div class="detail-columns">
+            <div>
+              <h3>Cache design</h3>
+              <p>Dynamic leases keep frequently requested files available longer. A probationary tier filters one-off requests before they disrupt popular content, while utility-density eviction accounts for both an item’s value and size. Elastic headroom absorbs bursts.</p>
+              <p>An O(1), 12-feature state representation keeps decisions compact, with decision latency around 20 μs.</p>
+            </div>
+            <div>
+              <h3>Benchmark results</h3>
+              <p>Across 70M requests, AdaLife reached a 78.81% hit rate and a 61.27% byte hit rate. Against the paper’s DDQL baseline, total utility increased by 66% while eviction churn fell by 36.3%.</p>
+              <p>The simulator also includes SIEVE, LRU, LFU, and CTD policies for comparison.</p>
+              <div class="tag-row"><span>Go</span><span>Python</span><span>PyTorch</span><span>gRPC</span><span>Protobuf</span></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="project-detail project-blue" id="gop2p">
+          <div class="project-detail-heading">
+            <div>
+              <p class="eyebrow">03 · Networking</p>
+              <h2>GoP2P</h2>
+              <p class="project-kicker">Peer-to-peer mesh chat &amp; file sharing</p>
+            </div>
+            <a class="detail-github" href="https://github.com/WebProject05/GoP2P" target="_blank" rel="noreferrer">View on GitHub <i class="ri-arrow-up-right-line" aria-hidden="true"></i></a>
+          </div>
+          <p class="detail-summary">GoP2P is a Go application for group chat, private messages, and direct file transfers. A signaling server introduces peers to one another; chat connections then run directly between peers over TCP.</p>
+          <div class="detail-columns">
+            <div>
+              <h3>Peer connections</h3>
+              <p>Peers exchange usernames and P-256 public keys during a custom handshake. Each connection derives a shared secret and uses AES-256-GCM to encrypt chat messages.</p>
+              <p>Goroutines handle active peer sessions, while a read/write mutex protects shared room state as peers join and leave.</p>
+            </div>
+            <div>
+              <h3>Chat &amp; transfers</h3>
+              <p>Users can join a discovered mesh room, send private messages, or transfer files directly to a peer. Transfers use TCP streams and report progress to the terminal interface.</p>
+              <div class="tag-row"><span>Go</span><span>TCP</span><span>ECDH</span><span>AES-GCM</span><span>Concurrency</span></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="project-detail project-lilac" id="authforge">
+          <div class="project-detail-heading">
+            <div>
+              <p class="eyebrow">04 · Backend</p>
+              <h2>AuthForge</h2>
+              <p class="project-kicker">Authentication &amp; authorization service</p>
+            </div>
+            <a class="detail-github" href="https://github.com/WebProject05" target="_blank" rel="noreferrer">GitHub profile <i class="ri-arrow-up-right-line" aria-hidden="true"></i></a>
+          </div>
+          <p class="detail-summary">AuthForge provides a REST API for the core account lifecycle: registration, login, token refresh, and logout, built with Node.js, Express, and MongoDB.</p>
+          <div class="detail-columns">
+            <div>
+              <h3>Access control</h3>
+              <p>JWT authentication works with middleware-based role checks for admin, moderator, and user permissions, keeping authorization rules reusable across protected routes.</p>
+            </div>
+            <div>
+              <h3>Deployment</h3>
+              <p>Cloudinary handles media storage. The service is deployed on Render with a CI/CD workflow for automated builds and deployments.</p>
+              <div class="tag-row"><span>Node.js</span><span>Express</span><span>JWT</span><span>MongoDB</span><span>Cloudinary</span></div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <a class="wordmark footer-mark" href="../">cs<span>.</span></a>
+      <p>© <span data-year>2026</span> Chopperla Santosh</p>
+      <div class="social-links">
+        <a href="https://github.com/WebProject05" target="_blank" rel="noreferrer" aria-label="GitHub"><i class="ri-github-line" aria-hidden="true"></i></a>
+        <a href="https://www.linkedin.com/in/chopperla-santosh-29835431b/" target="_blank" rel="noreferrer" aria-label="LinkedIn"><i class="ri-linkedin-line" aria-hidden="true"></i></a>
+        <a href="mailto:ch.santosh2021@gmail.com" aria-label="Email"><i class="ri-mail-line" aria-hidden="true"></i></a>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

@@ -19,7 +19,8 @@
     <header class="site-header">
       <a class="wordmark" href="./" aria-label="Chopperla Santosh, home">cs<span>.</span></a>
       <nav class="main-nav" aria-label="Main navigation">
-        <a class="nav-link active" href="./" aria-current="page">Home</a>
+        <a class="nav-link nav-home active" href="./" aria-current="page">Home</a>
+        <a class="nav-link" href="projects/">Projects</a>
         <a class="nav-link" href="blog/">Writing</a>
         <a class="nav-link" href="contact/">Contact</a>
       </nav>
@@ -76,50 +77,35 @@
         </div>
         <div class="project-grid">
           <article class="project-card project-featured">
+            <a class="project-card-link" href="projects/#gork" aria-label="Read more about Gork"></a>
             <div class="project-topline"><span class="project-index">01 / PERFORMANCE</span><a class="project-out" href="https://github.com/WebProject05/Gork" target="_blank" rel="noreferrer" aria-label="View Gork on GitHub"><i class="ri-arrow-up-right-line" aria-hidden="true"></i></a></div>
             <h3>Gork</h3>
             <p class="project-kicker">Distributed API load testing &amp; telemetry CLI</p>
-            <p class="project-copy">A high-throughput Go benchmarking engine with sub-millisecond network tracing and O(1) memory profiling.</p>
-            <ul class="project-points">
-              <li>100k+ RPS with goroutine worker pools and &gt;99.7% socket reuse.</li>
-              <li>Zero-allocation histogram ingestion at 27 ns/op; deterministic ~8 KB worker memory.</li>
-              <li>Five-phase DNS, TCP, TLS, TTFB, and transfer telemetry with p50/p95/p99 reporting.</li>
-            </ul>
+            <p class="project-copy">A Go load-testing CLI built for high throughput, precise latency breakdowns, and constant-memory profiling.</p>
             <div class="tag-row"><span>Go</span><span>net/http</span><span>Concurrency</span><span>Telemetry</span></div>
           </article>
           <article class="project-card project-green">
+            <a class="project-card-link" href="projects/#adalife" aria-label="Read more about AdaLife"></a>
             <div class="project-topline"><span class="project-index">02 / DISTRIBUTED SYSTEMS</span><a class="project-out" href="https://github.com/WebProject05/CachingSim" target="_blank" rel="noreferrer" aria-label="View AdaLife on GitHub"><i class="ri-arrow-up-right-line" aria-hidden="true"></i></a></div>
             <h3>AdaLife</h3>
             <p class="project-kicker">Go edge-cache simulator + Python reinforcement-learning agent</p>
-            <p class="project-copy">A Go simulation engine and PyTorch SMDP-DDQL agent connected over gRPC. The AdaLife cache layers add dynamic leases, probationary admission, and utility-density eviction.</p>
-            <ul class="project-points">
-              <li>Reached a 78.81% hit rate and 61.27% byte hit rate in a 70M-request benchmark.</li>
-              <li>Improved total utility by 66% and reduced eviction churn by 36.3% versus the paper DDQL baseline.</li>
-              <li>Compared with CTD and paper DDQL; also includes SIEVE, LRU, and LFU baselines.</li>
-            </ul>
+            <p class="project-copy">An edge-caching simulator combining a fast Go engine with a PyTorch agent over gRPC.</p>
             <div class="tag-row"><span>Go</span><span>PyTorch</span><span>gRPC</span><span>Reinforcement learning</span></div>
           </article>
           <article class="project-card project-blue">
+            <a class="project-card-link" href="projects/#gop2p" aria-label="Read more about GoP2P"></a>
             <div class="project-topline"><span class="project-index">03 / NETWORKING</span><a class="project-out" href="https://github.com/WebProject05/GoP2P" target="_blank" rel="noreferrer" aria-label="View GoP2P on GitHub"><i class="ri-arrow-up-right-line" aria-hidden="true"></i></a></div>
             <h3>GoP2P</h3>
             <p class="project-kicker">Peer-to-peer mesh chat &amp; direct file transfer</p>
-            <p class="project-copy">A Go application for mesh chat and direct peer file transfers. A signaling server discovers peers; chat connections are established directly between them.</p>
-            <ul class="project-points">
-              <li>Uses P-256 ECDH to derive per-peer keys for AES-256-GCM encrypted chat.</li>
-              <li>Supports group rooms, private messages, and direct TCP file transfers.</li>
-              <li>Handles concurrent peer sessions with goroutines and synchronized shared state.</li>
-            </ul>
+            <p class="project-copy">A Go mesh-chat and file-sharing tool with signaling-based discovery and direct peer connections.</p>
             <div class="tag-row"><span>Go</span><span>TCP</span><span>AES-GCM</span><span>ECDH</span></div>
           </article>
           <article class="project-card project-lilac">
-            <div class="project-topline"><span class="project-index">04 / BACKEND</span><span class="project-symbol"><i class="ri-shield-keyhole-line" aria-hidden="true"></i></span></div>
+            <a class="project-card-link" href="projects/#authforge" aria-label="Read more about AuthForge"></a>
+            <div class="project-topline"><span class="project-index">04 / BACKEND</span><a class="project-out" href="https://github.com/WebProject05" target="_blank" rel="noreferrer" aria-label="Browse GitHub for AuthForge"><i class="ri-arrow-up-right-line" aria-hidden="true"></i></a></div>
             <h3>AuthForge</h3>
             <p class="project-kicker">Authentication &amp; authorization service</p>
             <p class="project-copy">A REST API for registration, login, token refresh, and logout, with role-based access control.</p>
-            <ul class="project-points">
-              <li>JWT authentication and middleware-based admin, moderator, and user permissions.</li>
-              <li>MongoDB, Cloudinary media storage, and Render deployment with CI/CD.</li>
-            </ul>
             <div class="tag-row"><span>Node.js</span><span>Express</span><span>JWT</span><span>MongoDB</span></div>
           </article>
         </div>
