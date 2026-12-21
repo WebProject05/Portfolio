@@ -34,6 +34,7 @@ const readingProgress = document.createElement("div");
 readingProgress.className = "reading-progress";
 readingProgress.setAttribute("aria-hidden", "true");
 document.body.append(readingProgress);
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const contributionCalendar = document.querySelector("[data-contribution-calendar]");
 if (contributionCalendar) {
@@ -73,6 +74,7 @@ if (contributionCalendar) {
       for (let weekIndex = 0; weekIndex < weekCount; weekIndex += 1) {
         const week = document.createElement("div");
         week.className = "contributions-week";
+        week.style.setProperty("--week-delay", `${weekIndex * 7}ms`);
         const weekSlots = slots.slice(weekIndex * 7, (weekIndex + 1) * 7);
         const firstContribution = weekSlots.find(Boolean);
 
@@ -111,6 +113,21 @@ if (contributionCalendar) {
       const total = Number(data.total.lastYear);
       contributionSummary.textContent = `${total.toLocaleString()} public contributions in the past year`;
       contributionCalendar.setAttribute("aria-label", `GitHub contribution calendar for WebProject05: ${total.toLocaleString()} public contributions in the past year`);
+
+      if (!prefersReducedMotion) {
+        const revealCalendar = () => contributionCalendar.classList.add("is-animated");
+        if ("IntersectionObserver" in window) {
+          const calendarObserver = new IntersectionObserver((entries, observer) => {
+            if (entries.some((entry) => entry.isIntersecting)) {
+              revealCalendar();
+              observer.disconnect();
+            }
+          }, { threshold: 0.15 });
+          calendarObserver.observe(contributionCalendar);
+        } else {
+          revealCalendar();
+        }
+      }
     })
     .catch((error) => {
       console.error("Unable to load the GitHub contribution calendar.", error);
@@ -141,7 +158,6 @@ scheduleProgressUpdate();
 
 const revealSelector = ".hero, .signal-row, .project-card, .toolkit-group, .closing-card, .contact-banner, .page-hero, .project-detail, .writing-entry, .writing-aside, .contact-panel";
 const revealTargets = document.querySelectorAll(revealSelector);
-const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const countTargets = document.querySelectorAll("[data-count-up]");
 
 if (!prefersReducedMotion && "IntersectionObserver" in window && countTargets.length) {

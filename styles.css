@@ -403,6 +403,9 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .contribution-cell-empty { visibility: hidden; }
 .contribution-cell { min-width: 0; transition: transform .16s ease, box-shadow .16s ease; }
 .contribution-cell:hover { position: relative; z-index: 1; transform: scale(1.35); box-shadow: 0 1px 5px rgb(0 0 0 / 18%); }
+.contributions-calendar.is-animated .contributions-week {
+  animation: contribution-week-in .52s cubic-bezier(.22, .61, .36, 1) var(--week-delay, 0ms) both;
+}
 .contributions-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
 .contributions-note { margin: 0; color: var(--muted); font: .55rem var(--mono); }
 .contributions-legend { display: flex; flex: 0 0 auto; align-items: center; gap: 3px; color: var(--muted); font: .48rem var(--mono); }
@@ -770,6 +773,7 @@ body.motion-ready .writing-entry.is-visible:hover { transform: translateY(-2px);
   .contribution-cell:hover, .writing-entry:hover .writing-arrow,
   .button:hover i, .text-link:hover i,
   .header-cta:hover i, .detail-github:hover i { transform: none; }
+  .contributions-calendar.is-animated .contributions-week { animation: none !important; }
   .system-flow *, .system-flow *::before, .system-flow *::after { animation: none !important; }
   .project-detail::before, .page-hero::before, .writing-entry::before,
   .writing-aside::before, .contact-panel::before { animation: none !important; }
@@ -808,4 +812,8 @@ body.motion-ready .writing-entry.is-visible:hover { transform: translateY(-2px);
   0% { background-position: -35% 0; opacity: 0; }
   18% { opacity: .8; }
   100% { background-position: 135% 0; opacity: 0; }
+}
+@keyframes contribution-week-in {
+  from { opacity: .2; transform: translateY(2px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
