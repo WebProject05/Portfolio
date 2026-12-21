@@ -35,6 +35,91 @@ readingProgress.className = "reading-progress";
 readingProgress.setAttribute("aria-hidden", "true");
 document.body.append(readingProgress);
 
+const contributionCalendar = document.querySelector("[data-contribution-calendar]");
+if (contributionCalendar) {
+  const contributionSummary = document.querySelector("[data-contribution-summary]");
+  const contributionMonths = document.querySelector("[data-contribution-months]");
+
+  fetch("https://github-contributions-api.jogruber.de/v4/WebProject05?y=last", {
+    headers: { Accept: "application/json" }
+  })
+    .then((response) => {
+      if (!response.ok) {
+        throw new Error(`Contribution service returned HTTP ${response.status}`);
+      }
+      return response.json();
+    })
+    .then((data) => {
+      if (!Array.isArray(data.contributions) || !data.contributions.length) {
+        throw new Error("Contribution service returned no daily activity data");
+      }
+      if (!data.total || !Number.isFinite(Number(data.total.lastYear))) {
+        throw new Error("Contribution service returned an invalid annual total");
+      }
+
+      const firstDay = new Date(`${data.contributions[0].date}T00:00:00Z`);
+      const slots = Array(firstDay.getUTCDay()).fill(null).concat(data.contributions);
+      while (slots.length % 7 !== 0) {
+        slots.push(null);
+      }
+
+      const weekCount = slots.length / 7;
+      const monthLabels = document.createElement("div");
+      monthLabels.className = "contributions-month-labels";
+      monthLabels.style.gridColumn = "2";
+      monthLabels.style.gridTemplateColumns = `repeat(${weekCount}, minmax(0, 1fr))`;
+      let previousMonth = "";
+
+      for (let weekIndex = 0; weekIndex < weekCount; weekIndex += 1) {
+        const week = document.createElement("div");
+        week.className = "contributions-week";
+        const weekSlots = slots.slice(weekIndex * 7, (weekIndex + 1) * 7);
+        const firstContribution = weekSlots.find(Boolean);
+
+        if (firstContribution) {
+          const date = new Date(`${firstContribution.date}T00:00:00Z`);
+          const month = date.getUTCMonth();
+          if (month !== previousMonth) {
+            const label = document.createElement("span");
+            label.textContent = new Intl.DateTimeFormat("en", { month: "short", timeZone: "UTC" }).format(date);
+            label.style.gridColumn = String(weekIndex + 1);
+            monthLabels.append(label);
+            previousMonth = month;
+          }
+        }
+
+        weekSlots.forEach((day) => {
+          const cell = document.createElement("span");
+          if (day) {
+            const count = Number(day.count);
+            const level = Math.max(0, Math.min(4, Number(day.level) || 0));
+            cell.className = "contribution-cell";
+            cell.dataset.level = String(level);
+            cell.title = `${count} contribution${count === 1 ? "" : "s"} on ${day.date}`;
+            cell.setAttribute("aria-hidden", "true");
+          } else {
+            cell.className = "contribution-cell contribution-cell-empty";
+            cell.setAttribute("aria-hidden", "true");
+          }
+          week.append(cell);
+        });
+
+        contributionCalendar.append(week);
+      }
+
+      contributionMonths.append(monthLabels);
+      const total = Number(data.total.lastYear);
+      contributionSummary.textContent = `${total.toLocaleString()} public contributions in the past year`;
+      contributionCalendar.setAttribute("aria-label", `GitHub contribution calendar for WebProject05: ${total.toLocaleString()} public contributions in the past year`);
+    })
+    .catch((error) => {
+      console.error("Unable to load the GitHub contribution calendar.", error);
+      contributionCalendar.textContent = "Contribution activity is unavailable right now.";
+      contributionCalendar.setAttribute("aria-label", "GitHub contribution activity is unavailable");
+      contributionSummary.textContent = "View the latest activity on GitHub.";
+    });
+}
+
 let progressUpdateScheduled = false;
 const updateReadingProgress = () => {
   progressUpdateScheduled = false;
