@@ -155,7 +155,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 }
 .theme-toggle i { display: inline-block; transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
 .theme-toggle:hover i { transform: rotate(28deg) scale(1.12); }
-.theme-toggle:hover { color: var(--ink); background: var(--accent-soft); }
+.theme-toggle:hover { color: var(--ink); background: var(--surface); }
 .header-cta {
   display: inline-flex;
   align-items: center;
@@ -168,7 +168,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
   font-weight: 600;
   text-decoration: none;
 }
-.header-cta:hover { border-color: var(--accent); color: var(--accent); }
+.header-cta:hover { border-color: var(--ink); color: var(--ink); }
 
 .hero {
   position: relative;
@@ -198,7 +198,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
   font: 600 .85rem var(--mono);
 }
 .identity > span:last-child { display: grid; gap: 0; }
-.identity strong { font: 500 1.3rem/1.15 var(--serif); letter-spacing: -.025em; }
+.identity strong { font: 500 1.48rem/1.15 var(--serif); letter-spacing: -.025em; }
 .identity small { color: var(--muted); font-size: .78rem; }
 .eyebrow {
   display: flex;
@@ -242,7 +242,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
   text-decoration: none;
   transition: background .18s ease, color .18s ease, border-color .18s ease;
 }
-.button:hover { border-color: var(--accent); background: var(--accent); color: #101210; }
+.button:hover { border-color: var(--ink); background: var(--surface); color: var(--ink); }
 .button-dark { color: var(--paper); background: var(--ink); }
 .button-light { color: var(--ink); background: transparent; }
 .text-link { display: inline-flex; align-items: center; gap: 6px; padding: 8px 10px; color: var(--muted); font-size: .74rem; font-weight: 600; text-decoration: none; }
@@ -416,12 +416,15 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .content-section { padding-top: 34px; }
 .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 15px; }
 .section-heading .eyebrow { margin-bottom: 5px; }
+.section-heading-aside { display: grid; justify-items: end; gap: 6px; max-width: 300px; }
 .section-heading h2, .closing-card h2, .contact-banner h2 {
   margin: 0;
   font: 400 clamp(1.9rem, 4vw, 2.5rem)/1.08 var(--serif);
   letter-spacing: -.045em;
 }
 .section-intro { max-width: 300px; margin: 0 0 3px; color: var(--muted); font-size: .72rem; }
+.section-more { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: .66rem; font-weight: 600; text-decoration: none; transition: color .18s ease; }
+.section-more:hover { color: var(--accent); }
 .project-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .project-card {
   --card-tint: var(--surface);
@@ -464,7 +467,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
   text-decoration: none;
   pointer-events: auto;
 }
-.project-out:hover { border-color: var(--accent); color: var(--accent); }
+.project-out:hover { border-color: var(--ink); color: var(--ink); }
 .project-symbol { border: 0; font-size: 1rem; }
 .project-card h3 { margin: 10px 0 2px; font: 500 1.42rem/1.2 var(--serif); letter-spacing: -.04em; }
 .project-kicker { margin: 0; font-size: .69rem; font-weight: 600; }
@@ -495,7 +498,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
   font: .59rem var(--mono);
   text-decoration: none;
 }
-.project-jump a:hover { border-color: var(--accent); color: var(--accent); }
+.project-jump a:hover { border-color: var(--ink); color: var(--ink); }
+.project-jump a:hover i { color: var(--ink); }
 .project-jump i { color: var(--accent); }
 .project-detail-list { display: grid; gap: 14px; padding-bottom: 42px; }
 .project-detail {
@@ -538,7 +542,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
   font-size: .62rem;
   text-decoration: none;
 }
-.detail-github:hover { border-color: var(--accent); color: var(--accent); }
+.detail-github:hover { border-color: var(--ink); color: var(--ink); }
 .detail-summary { max-width: 690px; margin: 14px 0 0; color: var(--muted); font-size: .74rem; line-height: 1.75; }
 .detail-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
 .detail-columns h3 { margin: 0 0 5px; font: 600 .81rem var(--sans); }
@@ -579,7 +583,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .site-footer p { margin: 0; color: var(--muted); font: .56rem var(--mono); }
 .social-links { display: flex; gap: 4px; }
 .social-links a { display: grid; width: 29px; height: 29px; place-items: center; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); font-size: .79rem; text-decoration: none; transition: color .2s ease, border-color .2s ease, transform .2s ease; }
-.social-links a:hover { transform: translateY(-2px); border-color: var(--accent); color: var(--accent); }
+.social-links a:hover { transform: translateY(-2px); border-color: var(--ink); color: var(--ink); }
 
 .page-hero { margin-bottom: 16px; }
 .writing-layout { display: grid; grid-template-columns: 1fr 235px; gap: 18px; align-items: start; padding-bottom: 42px; }
@@ -705,7 +709,7 @@ body.motion-ready .writing-entry.is-visible:hover { transform: translateY(-2px);
   .hero { padding: 25px 20px 19px; border-radius: 15px; }
   .identity { gap: 10px; margin-bottom: 23px; }
   .identity-mark { width: 42px; height: 42px; flex-basis: 42px; border-radius: 11px; }
-  .identity strong { font-size: 1.12rem; }
+  .identity strong { font-size: 1.22rem; }
   .identity small { font-size: .68rem; }
   .hero h1 { font-size: clamp(2.35rem, 10vw, 3.25rem); }
   .hero-lede { margin: 13px 0 15px; font-size: .77rem; }
@@ -729,7 +733,8 @@ body.motion-ready .writing-entry.is-visible:hover { transform: translateY(-2px);
   .content-section { padding-top: 27px; }
   .section-heading { display: block; margin-bottom: 12px; }
   .section-heading h2, .closing-card h2, .contact-banner h2 { font-size: 2rem; }
-  .section-intro { margin-top: 5px; font-size: .68rem; }
+  .section-heading-aside { justify-items: start; gap: 5px; margin-top: 5px; }
+  .section-intro { margin: 0; font-size: .68rem; }
   .project-card { padding: 15px; }
   .project-detail-list { gap: 12px; }
   .project-detail { padding: 17px 15px; scroll-margin-top: 4.5rem; }
