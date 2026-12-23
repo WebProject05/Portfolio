@@ -159,6 +159,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .header-cta {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   padding: 7px 10px;
   border: 1px solid var(--line);
@@ -490,6 +491,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .project-jump a {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   padding: 5px 8px;
   border: 1px solid var(--line);
@@ -534,6 +536,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   padding: 6px 9px;
   border: 1px solid var(--line);
