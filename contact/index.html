@@ -6,12 +6,20 @@
   <meta name="theme-color" content="#0a0a0a">
   <link rel="canonical" href="./">
   <meta name="description" content="Contact Chopperla Santosh about backend engineering, APIs, distributed systems, and collaboration.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Chopperla Santosh">
+  <meta property="og:title" content="Contact — Chopperla Santosh">
+  <meta property="og:description" content="Contact Chopperla Santosh about backend engineering, APIs, distributed systems, and collaboration.">
+  <meta name="twitter:card" content="summary">
   <script>
-    if (localStorage.getItem("portfolio-theme") !== "light") {
+    const darkTheme = localStorage.getItem("portfolio-theme") !== "light";
+    if (darkTheme) {
       document.documentElement.classList.add("dark");
     }
+    document.querySelector('meta[name="theme-color"]').content = darkTheme ? "#0a0a0a" : "#f7f7f5";
   </script>
   <title>Contact — Chopperla Santosh</title>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">

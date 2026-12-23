@@ -12,10 +12,12 @@ if (savedTheme !== "light") {
 const themeToggle = document.querySelector("[data-theme-toggle]");
 if (themeToggle) {
   const icon = themeToggle.querySelector("i");
+  const themeColor = document.querySelector('meta[name="theme-color"]');
   const updateThemeButton = () => {
     const dark = document.documentElement.classList.contains("dark");
     icon.className = dark ? "ri-sun-line" : "ri-moon-line";
     themeToggle.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+    themeColor.content = dark ? "#0a0a0a" : "#f7f7f5";
   };
 
   updateThemeButton();

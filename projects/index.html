@@ -5,12 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0a0a0a">
   <meta name="description" content="A closer look at Chopperla Santosh's backend, caching, networking, and authentication projects.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Chopperla Santosh">
+  <meta property="og:title" content="Projects — Chopperla Santosh">
+  <meta property="og:description" content="A closer look at Chopperla Santosh's backend, caching, networking, and authentication projects.">
+  <meta name="twitter:card" content="summary">
   <script>
-    if (localStorage.getItem("portfolio-theme") !== "light") {
+    const darkTheme = localStorage.getItem("portfolio-theme") !== "light";
+    if (darkTheme) {
       document.documentElement.classList.add("dark");
     }
+    document.querySelector('meta[name="theme-color"]').content = darkTheme ? "#0a0a0a" : "#f7f7f5";
   </script>
   <link rel="canonical" href="./">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
   <title>Projects — Chopperla Santosh</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
