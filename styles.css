@@ -455,12 +455,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .hero:hover::before, .project-card:hover::before { opacity: 1; }
 .project-card-link { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
 .project-card:hover { border-color: color-mix(in srgb, var(--accent) 52%, var(--line)); }
-.project-topline { transform: translateZ(24px); }
-.project-card h3 { transform: translateZ(34px); }
-.project-kicker { transform: translateZ(22px); }
-.project-copy { transform: translateZ(16px); }
-.project-card .tag-row { transform: translateZ(28px); }
-.project-out { transform: translateZ(42px); transition: border-color .18s ease, color .18s ease, transform .22s ease, background-color .18s ease; }
+.project-topline { position: relative; z-index: 2; display: flex; min-height: 24px; align-items: center; justify-content: space-between; pointer-events: none; }
+.project-out { transition: border-color .18s ease, color .18s ease, transform .22s ease, background-color .18s ease; }
 .project-card:hover .project-out { background: var(--surface); box-shadow: 0 6px 14px rgb(0 0 0 / 12%); }
 .project-featured, .project-green, .project-blue, .project-lilac { --card-tint: var(--surface); }
 .project-topline { position: relative; z-index: 2; display: flex; min-height: 24px; align-items: center; justify-content: space-between; pointer-events: none; }
@@ -647,10 +643,10 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
   background-image: radial-gradient(ellipse at 92% 0, color-mix(in srgb, var(--accent) 8%, transparent), transparent 42%);
 }
 body, body * {
-  transition: color .4s ease, background-color .4s ease, border-color .4s ease;
+  transition: color .75s ease, background-color .75s ease, border-color .75s ease;
 }
 .project-card, .writing-entry {
-  transition: color .4s ease, background-color .4s ease, border-color .4s ease;
+  transition: color .75s ease, background-color .75s ease, border-color .75s ease;
 }
 body.motion-ready .reveal {
   opacity: 0;
@@ -694,9 +690,7 @@ body.motion-ready .contact-panel.is-visible::before {
   animation: detail-trace .95s ease-out var(--reveal-delay, 0ms) both;
 }
 .tilt-surface {
-  transform-style: preserve-3d;
-  will-change: transform;
-  transition: border-color .22s ease, box-shadow .28s ease, background-color .4s ease, color .4s ease;
+  transition: border-color .22s ease, box-shadow .28s ease, background-color .75s ease, color .75s ease;
 }
 .tilt-surface::after {
   position: absolute;
@@ -711,18 +705,12 @@ body.motion-ready .contact-panel.is-visible::before {
   pointer-events: none;
   transition: opacity .24s ease;
 }
-.tilt-surface > :not(.project-card-link):not(.project-topline):not(h3):not(.project-kicker):not(.project-copy):not(.tag-row):not(.award-icon) {
-  transform: translateZ(14px);
-}
-.closing-card h2, .writing-entry h2, .contact-panel h2 { transform: translateZ(30px); }
-.closing-card .education-icon, .writing-entry .writing-arrow { transform: translateZ(36px); }
-.closing-card .education-meta, .closing-card .award-note, .contact-panel .button { transform: translateZ(24px); }
 .tilt-surface:hover::after,
 .tilt-surface.is-tilting::after { opacity: 1; }
 .tilt-surface.is-tilting,
 body.motion-ready .tilt-surface.is-tilting {
-  transition: border-color .18s ease, background-color .4s ease, color .4s ease !important;
-  transform: perspective(1050px) translate3d(0, var(--lift, -4px), 0) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) scale3d(var(--tilt-scale, 1.012), var(--tilt-scale, 1.012), 1);
+  transition: border-color .18s ease, background-color .75s ease, color .75s ease !important;
+  transform: perspective(1050px) translate3d(0, var(--lift, -4px), 0) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
   box-shadow:
     var(--shadow-x, 0px) var(--shadow-y, 18px) 38px -10px rgb(0 0 0 / 16%),
     0 0 0 1px color-mix(in srgb, var(--accent) 26%, transparent);
@@ -734,7 +722,7 @@ html.dark body.motion-ready .tilt-surface.is-tilting {
     0 0 24px -6px color-mix(in srgb, var(--accent) 22%, transparent);
 }
 .tilt-surface:not(.is-tilting) {
-  transition: transform .42s cubic-bezier(.22, 1, .36, 1), box-shadow .32s ease, border-color .22s ease, background-color .4s ease, color .4s ease;
+  transition: transform .42s cubic-bezier(.22, 1, .36, 1), box-shadow .32s ease, border-color .22s ease, background-color .75s ease, color .75s ease;
 }
 .button i, .text-link i, .header-cta i, .detail-github i {
   transition: transform .2s ease;
@@ -1495,19 +1483,20 @@ html.dark body.motion-ready .tilt-surface.is-tilting {
 
 
 /* --- App-Like Transitions, Sliding Nav & Tactile Motion --- */
-main {
-  transition: opacity .2s cubic-bezier(.22, 1, .36, 1), transform .24s cubic-bezier(.22, 1, .36, 1);
+@view-transition {
+  navigation: auto;
 }
-body.page-entering main {
-  animation: page-enter .32s cubic-bezier(.22, 1, .36, 1) both;
-}
-body.page-leaving main {
+.page-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background: var(--paper);
   opacity: 0;
-  transform: translateY(-6px);
+  pointer-events: none;
+  transition: opacity .22s cubic-bezier(.22, 1, .36, 1);
 }
-@keyframes page-enter {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+.page-curtain.is-active {
+  opacity: 1;
 }
 
 /* Radial Theme View Transition */

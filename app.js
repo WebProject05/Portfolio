@@ -13,29 +13,40 @@ if (savedTheme !== "light") {
 }
 
 const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const supportsNativePageTransition =
+  window.location.protocol !== "file:" &&
+  typeof CSS !== "undefined" &&
+  CSS.supports("view-transition-name", "none");
+
+let pageCurtain = null;
+const getPageCurtain = () => {
+  if (!pageCurtain) {
+    pageCurtain = document.createElement("div");
+    pageCurtain.className = "page-curtain";
+    pageCurtain.setAttribute("aria-hidden", "true");
+    document.body.append(pageCurtain);
+  }
+  return pageCurtain;
+};
 
 const navigateTo = (url) => {
   if (!url) return;
-  if (prefersReducedMotion) {
+  if (prefersReducedMotion || supportsNativePageTransition) {
     window.location.href = url;
     return;
   }
-  document.body.classList.remove("page-entering");
-  document.body.classList.add("page-leaving");
+  const curtain = getPageCurtain();
+  curtain.classList.add("is-active");
   window.setTimeout(() => {
     window.location.href = url;
-  }, 170);
+  }, 210);
 };
 
-if (!prefersReducedMotion) {
-  document.body.classList.add("page-entering");
-  window.addEventListener("pageshow", (event) => {
-    if (event.persisted) {
-      document.body.classList.remove("page-leaving");
-      document.body.classList.add("page-entering");
-    }
-  });
-}
+window.addEventListener("pageshow", () => {
+  if (pageCurtain) {
+    pageCurtain.classList.remove("is-active");
+  }
+});
 
 const toggleTheme = (event) => {
   const applyTheme = () => {
@@ -65,7 +76,7 @@ const toggleTheme = (event) => {
   transition.ready.then(() => {
     document.documentElement.animate(
       { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${endRadius}px at ${x}px ${y}px)`] },
-      { duration: 420, easing: "cubic-bezier(.22, 1, .36, 1)", pseudoElement: "::view-transition-new(root)" }
+      { duration: 950, easing: "cubic-bezier(.22, 1, .36, 1)", pseudoElement: "::view-transition-new(root)" }
     );
   }).catch(() => {});
 };
@@ -1003,6 +1014,7 @@ if (termScreen && termForm && termInput) {
 
 // --- Smooth Cross-Page Navigation ---
 document.addEventListener("click", (event) => {
+  if (supportsNativePageTransition || prefersReducedMotion) return;
   if (event.defaultPrevented || event.button !== 0) return;
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 
