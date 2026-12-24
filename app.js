@@ -631,3 +631,339 @@ if (!prefersReducedMotion && "IntersectionObserver" in window && revealTargets.l
 
   revealTargets.forEach((element) => revealObserver.observe(element));
 }
+
+
+// --- Interactive Systems Lab ---
+const labTabs = document.querySelectorAll("[data-lab-tab]");
+const labPanels = document.querySelectorAll("[data-lab-panel]");
+if (labTabs.length && labPanels.length) {
+  labTabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const target = tab.dataset.labTab;
+      labTabs.forEach((t) => {
+        const active = t.dataset.labTab === target;
+        t.classList.toggle("is-active", active);
+        t.setAttribute("aria-selected", String(active));
+      });
+      labPanels.forEach((p) => {
+        p.classList.toggle("is-active", p.dataset.labPanel === target);
+      });
+    });
+  });
+}
+
+// 1. cs-shell Interactive Terminal
+const termScreen = document.querySelector("[data-terminal-screen]");
+const termForm = document.querySelector("[data-terminal-form]");
+const termInput = document.querySelector("[data-terminal-input]");
+if (termScreen && termForm && termInput) {
+  const history = [];
+  let historyIndex = -1;
+  let benchRunning = false;
+
+  const printLine = (text, cls = "") => {
+    const line = document.createElement("p");
+    line.className = `term-line${cls ? ` ${cls}` : ""}`;
+    line.textContent = text;
+    termScreen.append(line);
+    termScreen.scrollTop = termScreen.scrollHeight;
+  };
+
+  printLine("cs-shell v1.4 — Chopperla Santosh Interactive Environment", "term-accent");
+  printLine("Type 'help' for commands, or click a quick command above.", "term-muted");
+
+  const availableCommands = ["help", "whoami", "projects", "skills", "gork --bench", "adalife --stats", "contact", "theme", "clear"];
+
+  const runCommand = (raw) => {
+    const cmd = raw.trim();
+    if (!cmd) return;
+    history.unshift(cmd);
+    historyIndex = -1;
+    printLine(`santosh@iiits:~$ ${cmd}`, "term-prompt");
+
+    const lower = cmd.toLowerCase();
+    if (lower === "clear") {
+      termScreen.innerHTML = "";
+      return;
+    }
+    if (lower === "help") {
+      printLine("Available commands:");
+      printLine("  whoami            — bio, education & location");
+      printLine("  projects          — flagship systems & repos");
+      printLine("  gork --bench      — run live HTTP load-test simulation");
+      printLine("  adalife --stats   — RL edge-cache benchmark summary");
+      printLine("  skills            — languages, backend & ML stack");
+      printLine("  theme             — toggle dark / light mode");
+      printLine("  contact           — email & links");
+      printLine("  clear             — clear terminal output");
+      return;
+    }
+    if (lower === "whoami") {
+      printLine("Chopperla Santosh · Backend & Systems Engineer");
+      printLine("B.Tech ECE @ IIIT Sri City (2024–2028) · CGPA 8.56");
+      printLine("Focus: Go, Distributed Systems, Edge Caching, Deep RL");
+      return;
+    }
+    if (lower === "projects") {
+      printLine("01. Gork      — Go load-testing CLI (100k+ req/s, zero-alloc histogram)");
+      printLine("02. AdaLife   — Go edge-cache simulator + PyTorch RL agent over gRPC");
+      printLine("03. GoP2P     — P2P mesh chat & direct TCP file transfer (ECDH + AES-GCM)");
+      printLine("04. AuthForge — Node.js / Express JWT & RBAC auth service");
+      return;
+    }
+    if (lower === "skills") {
+      printLine("Languages : Go, Python, TypeScript, JavaScript, C, C++");
+      printLine("Backend   : REST, gRPC, Protobuf, Node.js, FastAPI, Gin, RabbitMQ");
+      printLine("Data & ML : PostgreSQL, MongoDB, Redis, PyTorch, Deep RL");
+      return;
+    }
+    if (lower === "adalife --stats") {
+      printLine("[AdaLife] 70,000,000 requests simulated across edge traces", "term-accent");
+      printLine("  Hit Rate        : 78.81%   (Byte Hit Rate: 61.27%)");
+      printLine("  RL Decision     : ~20 μs   (12-feature O(1) state over gRPC)");
+      printLine("  vs DDQL Base    : +66.0% total utility · -36.3% eviction churn");
+      return;
+    }
+    if (lower === "contact") {
+      printLine("Email    : prabhavasantosh.c24@iiits.in");
+      printLine("GitHub   : https://github.com/WebProject05");
+      printLine("LinkedIn : linkedin.com/in/chopperla-santosh-29835431b");
+      return;
+    }
+    if (lower === "theme") {
+      toggleTheme();
+      const mode = document.documentElement.classList.contains("dark") ? "dark" : "light";
+      printLine(`Switched theme to ${mode} mode.`, "term-accent");
+      return;
+    }
+    if (lower === "gork --bench") {
+      if (benchRunning) {
+        printLine("Benchmark already running...", "term-muted");
+        return;
+      }
+      benchRunning = true;
+      printLine("gork v1.0 · warming 128 goroutine workers -> https://api.edge.local/v1", "term-muted");
+      const steps = [
+        [240, "  [====------]  40% · 41,820 req/s · socket reuse 99.4%"],
+        [480, "  [========--]  80% · 86,410 req/s · zero-alloc histogram active"],
+        [720, "  [==========] 100% · 104,280 req/s · 0 errors (99.7% reuse)", "term-accent"],
+        [860, "  Breakdown: DNS 0.4ms | TCP 1.1ms | TLS 2.3ms | TTFB 3.8ms"],
+        [980, "  Latency  : p50 4.2ms | p95 9.6ms | p99 14.1ms (8 KB/worker)"]
+      ];
+      steps.forEach(([delay, msg, cls], idx) => {
+        window.setTimeout(() => {
+          printLine(msg, cls || "");
+          if (idx === steps.length - 1) benchRunning = false;
+        }, delay);
+      });
+      return;
+    }
+
+    printLine(`Command not found: ${cmd}. Type 'help' for available commands.`, "term-muted");
+  };
+
+  termForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const val = termInput.value;
+    termInput.value = "";
+    runCommand(val);
+  });
+
+  termInput.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowUp") {
+      event.preventDefault();
+      if (historyIndex < history.length - 1) {
+        historyIndex += 1;
+        termInput.value = history[historyIndex];
+      }
+    } else if (event.key === "ArrowDown") {
+      event.preventDefault();
+      if (historyIndex > 0) {
+        historyIndex -= 1;
+        termInput.value = history[historyIndex];
+      } else {
+        historyIndex = -1;
+        termInput.value = "";
+      }
+    } else if (event.key === "Tab") {
+      event.preventDefault();
+      const q = termInput.value.trim().toLowerCase();
+      if (!q) return;
+      const match = availableCommands.find((c) => c.startsWith(q));
+      if (match) termInput.value = match;
+    }
+  });
+
+  document.querySelectorAll("[data-term-cmd]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      runCommand(btn.dataset.termCmd);
+      termInput.focus();
+    });
+  });
+}
+
+// 2. AdaLife Edge Cache Simulator
+const cacheSlotsEl = document.querySelector("[data-cache-slots]");
+if (cacheSlotsEl) {
+  const CAPACITY = 6;
+  const policySelect = document.querySelector("[data-cache-policy]");
+  const workloadSelect = document.querySelector("[data-cache-workload]");
+  const stepBtn = document.querySelector("[data-cache-step]");
+  const burstBtn = document.querySelector("[data-cache-burst]");
+  const resetBtn = document.querySelector("[data-cache-reset]");
+  const reqsEl = document.querySelector("[data-cache-reqs]");
+  const hitRateEl = document.querySelector("[data-cache-hitrate]");
+  const evictionsEl = document.querySelector("[data-cache-evictions]");
+  const latencyEl = document.querySelector("[data-cache-latency]");
+  const logEl = document.querySelector("[data-cache-log]");
+
+  let cache = [];
+  let probationary = new Set();
+  let totalReqs = 0;
+  let hits = 0;
+  let evictions = 0;
+  let totalLatency = 0;
+  let tickClock = 0;
+  let scanCounter = 0;
+  let burstTimer = 0;
+
+  const renderSlots = (hitKey = "", evictKey = "") => {
+    cacheSlotsEl.innerHTML = "";
+    for (let i = 0; i < CAPACITY; i += 1) {
+      const slot = document.createElement("div");
+      const entry = cache[i];
+      if (entry) {
+        slot.className = `cache-slot is-filled${entry.key === hitKey ? " is-hit" : ""}${entry.key === evictKey ? " is-evict" : ""}`;
+        slot.innerHTML = `<span class="cache-slot-key">${entry.key}</span><span class="cache-slot-meta">freq ${entry.freq} · ${entry.size}KB</span>`;
+      } else {
+        slot.className = "cache-slot";
+        slot.innerHTML = `<span class="cache-slot-key">—</span><span class="cache-slot-meta">empty</span>`;
+      }
+      cacheSlotsEl.append(slot);
+    }
+  };
+
+  const updateMetrics = () => {
+    reqsEl.textContent = String(totalReqs);
+    const rate = totalReqs ? (hits / totalReqs) * 100 : 0;
+    hitRateEl.textContent = `${rate.toFixed(1)}%`;
+    evictionsEl.textContent = String(evictions);
+    const avgLat = totalReqs ? totalLatency / totalReqs : 0;
+    latencyEl.textContent = `${avgLat.toFixed(1)} ms`;
+  };
+
+  const nextKey = () => {
+    const workload = workloadSelect.value;
+    if (workload === "scan") {
+      if (Math.random() < 0.55) {
+        const hot = ["/cfg", "/auth", "/feed"];
+        return hot[Math.floor(Math.random() * hot.length)];
+      }
+      scanCounter = (scanCounter % 14) + 1;
+      return `/scan/${scanCounter}`;
+    }
+    const r = Math.random();
+    if (r < 0.48) return ["/img/01", "/api/v1", "/js/app"][Math.floor(Math.random() * 3)];
+    if (r < 0.78) return ["/css/ui", "/cdn/04", "/usr/me"][Math.floor(Math.random() * 3)];
+    return ["/obj/a", "/obj/b", "/obj/c", "/obj/d", "/obj/e"][Math.floor(Math.random() * 5)];
+  };
+
+  const stepRequest = () => {
+    const key = nextKey();
+    const policy = policySelect.value;
+    totalReqs += 1;
+    tickClock += 1;
+
+    const existing = cache.find((item) => item.key === key);
+    if (existing) {
+      hits += 1;
+      existing.freq += 1;
+      existing.lastUsed = tickClock;
+      totalLatency += 1.2;
+      renderSlots(key, "");
+      updateMetrics();
+      logEl.innerHTML = `<strong>HIT</strong> GET ${key} · 1.2 ms (${policy.toUpperCase()})`;
+      return;
+    }
+
+    totalLatency += 42.0;
+
+    if (policy === "adalife" && !probationary.has(key) && cache.length >= CAPACITY) {
+      probationary.add(key);
+      if (probationary.size > 16) {
+        const first = probationary.values().next().value;
+        probationary.delete(first);
+      }
+      renderSlots("", "");
+      updateMetrics();
+      logEl.innerHTML = `MISS GET ${key} · filtered by probationary tier (0 evictions)`;
+      return;
+    }
+
+    let evictedKey = "";
+    if (cache.length >= CAPACITY) {
+      let victimIdx = 0;
+      if (policy === "lru") {
+        cache.forEach((item, idx) => {
+          if (item.lastUsed < cache[victimIdx].lastUsed) victimIdx = idx;
+        });
+      } else if (policy === "lfu") {
+        cache.forEach((item, idx) => {
+          if (item.freq < cache[victimIdx].freq) victimIdx = idx;
+        });
+      } else {
+        const score = (item) => (item.freq * 2.2) / Math.log2(item.size + 2) - (tickClock - item.lastUsed) * 0.15;
+        cache.forEach((item, idx) => {
+          if (score(item) < score(cache[victimIdx])) victimIdx = idx;
+        });
+      }
+      evictedKey = cache[victimIdx].key;
+      cache.splice(victimIdx, 1);
+      evictions += 1;
+    }
+
+    const size = Math.floor(Math.random() * 48) + 8;
+    cache.push({ key, freq: 1, lastUsed: tickClock, size });
+    renderSlots("", evictedKey);
+    updateMetrics();
+    logEl.innerHTML = `MISS GET ${key} · 42.0 ms${evictedKey ? ` · evicted ${evictedKey}` : ""}`;
+  };
+
+  const resetSim = () => {
+    if (burstTimer) {
+      window.clearInterval(burstTimer);
+      burstTimer = 0;
+    }
+    cache = [];
+    probationary.clear();
+    totalReqs = 0;
+    hits = 0;
+    evictions = 0;
+    totalLatency = 0;
+    tickClock = 0;
+    scanCounter = 0;
+    renderSlots();
+    updateMetrics();
+    logEl.innerHTML = "Ready — click <strong>+1 Req</strong> or <strong>Run 30-Req Burst</strong> to compare cache policies.";
+  };
+
+  stepBtn.addEventListener("click", stepRequest);
+  resetBtn.addEventListener("click", resetSim);
+  policySelect.addEventListener("change", resetSim);
+  workloadSelect.addEventListener("change", resetSim);
+  burstBtn.addEventListener("click", () => {
+    if (burstTimer) return;
+    let remaining = 30;
+    burstTimer = window.setInterval(() => {
+      stepRequest();
+      remaining -= 1;
+      if (remaining <= 0) {
+        window.clearInterval(burstTimer);
+        burstTimer = 0;
+      }
+    }, 55);
+  });
+
+  renderSlots();
+  updateMetrics();
+}

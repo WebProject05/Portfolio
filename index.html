@@ -168,6 +168,70 @@
         </div>
       </section>
 
+      <section class="content-section systems-lab" aria-labelledby="lab-title">
+        <div class="section-heading">
+          <div><p class="eyebrow">Interactive playground</p><h2 id="lab-title">Systems lab.</h2></div>
+          <p class="section-intro">Try a live CLI session or simulate edge-cache eviction policies in your browser.</p>
+        </div>
+        <div class="lab-shell">
+          <div class="lab-topbar">
+            <div class="lab-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="lab-tabs" role="tablist" aria-label="Systems lab modes">
+              <button class="lab-tab is-active" type="button" role="tab" aria-selected="true" data-lab-tab="terminal"><i class="ri-terminal-box-line" aria-hidden="true"></i> cs-shell</button>
+              <button class="lab-tab" type="button" role="tab" aria-selected="false" data-lab-tab="cache"><i class="ri-database-2-line" aria-hidden="true"></i> AdaLife cache sim</button>
+            </div>
+          </div>
+
+          <div class="lab-panel is-active" data-lab-panel="terminal">
+            <div class="terminal-quick">
+              <span class="terminal-quick-label">Try:</span>
+              <button class="cmd-chip" type="button" data-term-cmd="help">help</button>
+              <button class="cmd-chip" type="button" data-term-cmd="whoami">whoami</button>
+              <button class="cmd-chip" type="button" data-term-cmd="gork --bench">gork --bench</button>
+              <button class="cmd-chip" type="button" data-term-cmd="adalife --stats">adalife --stats</button>
+              <button class="cmd-chip" type="button" data-term-cmd="projects">projects</button>
+              <button class="cmd-chip" type="button" data-term-cmd="clear">clear</button>
+            </div>
+            <div class="terminal-screen" data-terminal-screen aria-live="polite"></div>
+            <form class="terminal-input-row" data-terminal-form>
+              <span class="term-prompt">santosh@iiits:~$</span>
+              <input class="terminal-input" type="text" data-terminal-input placeholder="Type a command (e.g. help, gork --bench, whoami)..." autocomplete="off" spellcheck="false" aria-label="Terminal command input">
+            </form>
+          </div>
+
+          <div class="lab-panel" data-lab-panel="cache">
+            <div class="cache-controls">
+              <div class="cache-control-group">
+                <span class="cache-label">POLICY</span>
+                <select class="cache-select" data-cache-policy aria-label="Cache eviction policy">
+                  <option value="adalife">AdaLife (RL-Guided)</option>
+                  <option value="lru">LRU (Least Recently Used)</option>
+                  <option value="lfu">LFU (Least Frequently Used)</option>
+                </select>
+                <span class="cache-label">WORKLOAD</span>
+                <select class="cache-select" data-cache-workload aria-label="Traffic workload pattern">
+                  <option value="zipf">Zipfian + Burst</option>
+                  <option value="scan">Scan-Heavy (One-hit)</option>
+                </select>
+              </div>
+              <div class="cache-control-group">
+                <button class="cache-btn" type="button" data-cache-step><i class="ri-play-line" aria-hidden="true"></i> +1 Req</button>
+                <button class="cache-btn cache-btn-primary" type="button" data-cache-burst><i class="ri-flashlight-line" aria-hidden="true"></i> Run 30-Req Burst</button>
+                <button class="cache-btn" type="button" data-cache-reset aria-label="Reset cache simulator"><i class="ri-refresh-line" aria-hidden="true"></i> Reset</button>
+              </div>
+            </div>
+            <div class="cache-metrics">
+              <div class="cache-metric"><span>REQUESTS</span><strong data-cache-reqs>0</strong></div>
+              <div class="cache-metric"><span>HIT RATE</span><strong class="is-accent" data-cache-hitrate>0.0%</strong></div>
+              <div class="cache-metric"><span>EVICTIONS</span><strong data-cache-evictions>0</strong></div>
+              <div class="cache-metric"><span>AVG LATENCY</span><strong data-cache-latency>0.0 ms</strong></div>
+            </div>
+            <div class="cache-slots" data-cache-slots></div>
+            <div class="cache-log" data-cache-log>Ready — click <strong>+1 Req</strong> or <strong>Run 30-Req Burst</strong> to compare cache policies.</div>
+          </div>
+        </div>
+      </section>
+
       <section class="content-section skills-section" aria-labelledby="skills-title">
         <div class="section-heading">
           <div><p class="eyebrow">Stack</p><h2 id="skills-title">Skills.</h2></div>
