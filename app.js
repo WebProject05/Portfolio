@@ -12,10 +12,62 @@ if (savedTheme !== "light") {
   document.documentElement.classList.add("dark");
 }
 
-const toggleTheme = () => {
-  document.documentElement.classList.toggle("dark");
-  localStorage.setItem("portfolio-theme", document.documentElement.classList.contains("dark") ? "dark" : "light");
-  updateThemeButton();
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const navigateTo = (url) => {
+  if (!url) return;
+  if (prefersReducedMotion) {
+    window.location.href = url;
+    return;
+  }
+  document.body.classList.remove("page-entering");
+  document.body.classList.add("page-leaving");
+  window.setTimeout(() => {
+    window.location.href = url;
+  }, 170);
+};
+
+if (!prefersReducedMotion) {
+  document.body.classList.add("page-entering");
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) {
+      document.body.classList.remove("page-leaving");
+      document.body.classList.add("page-entering");
+    }
+  });
+}
+
+const toggleTheme = (event) => {
+  const applyTheme = () => {
+    document.documentElement.classList.toggle("dark");
+    localStorage.setItem("portfolio-theme", document.documentElement.classList.contains("dark") ? "dark" : "light");
+    updateThemeButton();
+  };
+
+  if (prefersReducedMotion || !document.startViewTransition) {
+    applyTheme();
+    return;
+  }
+
+  let x = window.innerWidth / 2;
+  let y = 32;
+  if (event && typeof event.clientX === "number" && (event.clientX || event.clientY)) {
+    x = event.clientX;
+    y = event.clientY;
+  } else if (themeToggle) {
+    const rect = themeToggle.getBoundingClientRect();
+    x = rect.left + rect.width / 2;
+    y = rect.top + rect.height / 2;
+  }
+
+  const endRadius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+  const transition = document.startViewTransition(applyTheme);
+  transition.ready.then(() => {
+    document.documentElement.animate(
+      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${endRadius}px at ${x}px ${y}px)`] },
+      { duration: 420, easing: "cubic-bezier(.22, 1, .36, 1)", pseudoElement: "::view-transition-new(root)" }
+    );
+  }).catch(() => {});
 };
 
 const themeToggle = document.querySelector("[data-theme-toggle]");
@@ -44,7 +96,6 @@ const readingProgress = document.createElement("div");
 readingProgress.className = "reading-progress";
 readingProgress.setAttribute("aria-hidden", "true");
 document.body.append(readingProgress);
-const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // --- Toast Notification ---
 let toastStack = null;
@@ -293,6 +344,7 @@ scrollTopBtn.addEventListener("click", () => {
 });
 document.body.append(scrollTopBtn);
 
+const siteHeader = document.querySelector(".site-header");
 let progressUpdateScheduled = false;
 const updateReadingProgress = () => {
   progressUpdateScheduled = false;
@@ -300,6 +352,9 @@ const updateReadingProgress = () => {
   const progress = scrollableHeight > 0 ? Math.max(0, Math.min(window.scrollY / scrollableHeight, 1)) : 0;
   readingProgress.style.transform = `scaleX(${progress})`;
   scrollTopBtn.classList.toggle("is-visible", window.scrollY > 360);
+  if (siteHeader) {
+    siteHeader.classList.toggle("is-scrolled", window.scrollY > 24);
+  }
 };
 const scheduleProgressUpdate = () => {
   if (!progressUpdateScheduled) {
@@ -345,15 +400,15 @@ if (headerActions) {
   const list = overlay.querySelector(".cmd-list");
 
   const commands = [
-    { group: "Navigate", icon: "ri-home-4-line", label: "Home", hint: "Overview", action: () => { window.location.href = rootPath; } },
-    { group: "Navigate", icon: "ri-stack-line", label: "Projects", hint: "Case studies", action: () => { window.location.href = `${rootPath}projects/`; } },
-    { group: "Navigate", icon: "ri-quill-pen-line", label: "Writing", hint: "Articles & notes", action: () => { window.location.href = `${rootPath}blog/`; } },
-    { group: "Navigate", icon: "ri-mail-send-line", label: "Contact", hint: "Get in touch", action: () => { window.location.href = `${rootPath}contact/`; } },
-    { group: "Projects", icon: "ri-speed-up-line", label: "Gork", hint: "Go · Load testing CLI", action: () => { window.location.href = `${rootPath}projects/#gork`; } },
-    { group: "Projects", icon: "ri-cpu-line", label: "AdaLife", hint: "Go + PyTorch · RL Edge Cache", action: () => { window.location.href = `${rootPath}projects/#adalife`; } },
-    { group: "Projects", icon: "ri-share-line", label: "GoP2P", hint: "Go · P2P Mesh Chat", action: () => { window.location.href = `${rootPath}projects/#gop2p`; } },
-    { group: "Projects", icon: "ri-shield-keyhole-line", label: "AuthForge", hint: "Node.js · RBAC Auth API", action: () => { window.location.href = `${rootPath}projects/#authforge`; } },
-    { group: "Actions", icon: "ri-contrast-2-line", label: "Toggle theme", hint: "Light / Dark", action: () => { toggleTheme(); } },
+    { group: "Navigate", icon: "ri-home-4-line", label: "Home", hint: "G then H", action: () => { navigateTo(rootPath); } },
+    { group: "Navigate", icon: "ri-stack-line", label: "Projects", hint: "G then P", action: () => { navigateTo(`${rootPath}projects/`); } },
+    { group: "Navigate", icon: "ri-quill-pen-line", label: "Writing", hint: "G then W", action: () => { navigateTo(`${rootPath}blog/`); } },
+    { group: "Navigate", icon: "ri-mail-send-line", label: "Contact", hint: "G then C", action: () => { navigateTo(`${rootPath}contact/`); } },
+    { group: "Projects", icon: "ri-speed-up-line", label: "Gork", hint: "Go · Load testing CLI", action: () => { navigateTo(`${rootPath}projects/#gork`); } },
+    { group: "Projects", icon: "ri-cpu-line", label: "AdaLife", hint: "Go + PyTorch · RL Edge Cache", action: () => { navigateTo(`${rootPath}projects/#adalife`); } },
+    { group: "Projects", icon: "ri-share-line", label: "GoP2P", hint: "Go · P2P Mesh Chat", action: () => { navigateTo(`${rootPath}projects/#gop2p`); } },
+    { group: "Projects", icon: "ri-shield-keyhole-line", label: "AuthForge", hint: "Node.js · RBAC Auth API", action: () => { navigateTo(`${rootPath}projects/#authforge`); } },
+    { group: "Actions", icon: "ri-contrast-2-line", label: "Toggle theme", hint: "T", action: () => { toggleTheme(); } },
     { group: "Actions", icon: "ri-file-copy-line", label: "Copy email address", hint: "prabhavasantosh.c24@iiits.in", action: () => { copyText("prabhavasantosh.c24@iiits.in", "Copied prabhavasantosh.c24@iiits.in"); } },
     { group: "Links", icon: "ri-github-line", label: "GitHub profile", hint: "@WebProject05", action: () => { window.open("https://github.com/WebProject05", "_blank", "noreferrer"); } },
     { group: "Links", icon: "ri-linkedin-line", label: "LinkedIn", hint: "Connect", action: () => { window.open("https://www.linkedin.com/in/chopperla-santosh-29835431b/", "_blank", "noreferrer"); } },
@@ -944,3 +999,174 @@ if (termScreen && termForm && termInput) {
     });
   }
 }
+
+
+// --- Smooth Cross-Page Navigation ---
+document.addEventListener("click", (event) => {
+  if (event.defaultPrevented || event.button !== 0) return;
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+  const link = event.target.closest("a[href]");
+  if (!link) return;
+  if (link.target === "_blank" || link.hasAttribute("download")) return;
+
+  const rawHref = link.getAttribute("href");
+  if (!rawHref || rawHref.startsWith("#") || rawHref.startsWith("mailto:") || rawHref.startsWith("tel:")) return;
+
+  try {
+    const dest = new URL(link.href, window.location.href);
+    if (dest.origin !== window.location.origin) return;
+    if (dest.pathname === window.location.pathname && dest.hash) return;
+    event.preventDefault();
+    navigateTo(link.href);
+  } catch {
+    // Let browser handle non-standard URLs
+  }
+});
+
+// --- Sliding Navigation Pill ---
+const mainNav = document.querySelector(".main-nav");
+if (mainNav) {
+  const navLinks = Array.from(mainNav.querySelectorAll(".nav-link"));
+  const activeLink = mainNav.querySelector(".nav-link.active") || navLinks[0];
+  const pill = document.createElement("span");
+  pill.className = "nav-pill";
+  pill.setAttribute("aria-hidden", "true");
+  mainNav.prepend(pill);
+
+  const movePillTo = (el) => {
+    if (!el || el.offsetWidth === 0) return;
+    pill.style.width = `${el.offsetWidth}px`;
+    pill.style.transform = `translateX(${el.offsetLeft}px)`;
+    pill.classList.add("is-ready");
+  };
+
+  if (activeLink) {
+    window.requestAnimationFrame(() => movePillTo(activeLink));
+    window.addEventListener("resize", () => movePillTo(activeLink));
+  }
+
+  navLinks.forEach((link) => {
+    link.addEventListener("mouseenter", () => movePillTo(link));
+  });
+  mainNav.addEventListener("mouseleave", () => {
+    if (activeLink) movePillTo(activeLink);
+  });
+}
+
+// --- Magnetic Controls ---
+if (!prefersReducedMotion && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+  document.querySelectorAll(".button, .header-cta, .cmd-trigger, .theme-toggle, .scroll-top-btn").forEach((btn) => {
+    btn.classList.add("magnetic-btn");
+    btn.addEventListener("pointermove", (event) => {
+      const rect = btn.getBoundingClientRect();
+      const dx = ((event.clientX - (rect.left + rect.width / 2)) / (rect.width / 2)) * 4;
+      const dy = ((event.clientY - (rect.top + rect.height / 2)) / (rect.height / 2)) * 3;
+      btn.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+    });
+    btn.addEventListener("pointerleave", () => {
+      btn.style.transform = "";
+    });
+  });
+}
+
+// --- Global Keyboard Shortcuts & Cheatsheet (?) ---
+(() => {
+  const shortcutsOverlay = document.createElement("div");
+  shortcutsOverlay.className = "shortcuts-overlay";
+  shortcutsOverlay.setAttribute("role", "dialog");
+  shortcutsOverlay.setAttribute("aria-modal", "true");
+  shortcutsOverlay.setAttribute("aria-label", "Keyboard shortcuts");
+  shortcutsOverlay.innerHTML = `
+    <div class="shortcuts-dialog">
+      <div class="specs-head">
+        <div><p class="eyebrow">Navigation</p><h3>Keyboard shortcuts</h3></div>
+        <button class="specs-close" type="button" data-shortcuts-close aria-label="Close shortcuts"><i class="ri-close-line" aria-hidden="true"></i></button>
+      </div>
+      <div class="shortcuts-list">
+        <div class="shortcut-row"><span>Command palette</span><span class="shortcut-keys"><kbd>Ctrl</kbd><kbd>K</kbd></span></div>
+        <div class="shortcut-row"><span>Go to Home</span><span class="shortcut-keys"><kbd>G</kbd><kbd>H</kbd></span></div>
+        <div class="shortcut-row"><span>Go to Projects</span><span class="shortcut-keys"><kbd>G</kbd><kbd>P</kbd></span></div>
+        <div class="shortcut-row"><span>Go to Writing</span><span class="shortcut-keys"><kbd>G</kbd><kbd>W</kbd></span></div>
+        <div class="shortcut-row"><span>Go to Contact</span><span class="shortcut-keys"><kbd>G</kbd><kbd>C</kbd></span></div>
+        <div class="shortcut-row"><span>Toggle theme</span><span class="shortcut-keys"><kbd>T</kbd></span></div>
+        <div class="shortcut-row"><span>Show this menu</span><span class="shortcut-keys"><kbd>?</kbd></span></div>
+      </div>
+    </div>
+  `;
+  document.body.append(shortcutsOverlay);
+
+  const closeShortcuts = () => shortcutsOverlay.classList.remove("is-open");
+  const openShortcuts = () => shortcutsOverlay.classList.add("is-open");
+  shortcutsOverlay.querySelector("[data-shortcuts-close]").addEventListener("click", closeShortcuts);
+  shortcutsOverlay.addEventListener("click", (event) => {
+    if (event.target === shortcutsOverlay) closeShortcuts();
+  });
+
+  const footer = document.querySelector(".site-footer");
+  if (footer) {
+    const hintBtn = document.createElement("button");
+    hintBtn.type = "button";
+    hintBtn.className = "footer-shortcut-hint";
+    hintBtn.innerHTML = `<kbd>?</kbd> Shortcuts`;
+    hintBtn.addEventListener("click", openShortcuts);
+    const social = footer.querySelector(".social-links");
+    if (social) {
+      footer.insertBefore(hintBtn, social);
+    } else {
+      footer.append(hintBtn);
+    }
+  }
+
+  let gPressed = false;
+  let gTimer = 0;
+
+  document.addEventListener("keydown", (event) => {
+    const tag = (event.target && event.target.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || event.target.isContentEditable) return;
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+
+    const key = event.key.toLowerCase();
+    if (key === "escape" && shortcutsOverlay.classList.contains("is-open")) {
+      closeShortcuts();
+      return;
+    }
+    if (event.key === "?") {
+      event.preventDefault();
+      if (shortcutsOverlay.classList.contains("is-open")) closeShortcuts();
+      else openShortcuts();
+      return;
+    }
+    if (key === "t") {
+      event.preventDefault();
+      toggleTheme();
+      return;
+    }
+    if (key === "g") {
+      gPressed = true;
+      window.clearTimeout(gTimer);
+      gTimer = window.setTimeout(() => { gPressed = false; }, 900);
+      return;
+    }
+    if (gPressed) {
+      gPressed = false;
+      window.clearTimeout(gTimer);
+      if (key === "h") navigateTo(rootPath);
+      else if (key === "p") navigateTo(`${rootPath}projects/`);
+      else if (key === "w") navigateTo(`${rootPath}blog/`);
+      else if (key === "c") navigateTo(`${rootPath}contact/`);
+    }
+  });
+})();
+
+// --- Hash Target Flash ---
+const flashTarget = () => {
+  if (!window.location.hash) return;
+  const target = document.querySelector(window.location.hash);
+  if (!target) return;
+  target.classList.remove("is-target-flash");
+  void target.offsetWidth;
+  target.classList.add("is-target-flash");
+};
+window.addEventListener("hashchange", flashTarget);
+window.addEventListener("load", flashTarget, { once: true });

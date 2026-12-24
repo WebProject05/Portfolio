@@ -1492,3 +1492,167 @@ html.dark body.motion-ready .tilt-surface.is-tilting {
 @media (prefers-reduced-motion: reduce) {
   .cursor-aura { display: none; }
 }
+
+
+/* --- App-Like Transitions, Sliding Nav & Tactile Motion --- */
+main {
+  transition: opacity .2s cubic-bezier(.22, 1, .36, 1), transform .24s cubic-bezier(.22, 1, .36, 1);
+}
+body.page-entering main {
+  animation: page-enter .32s cubic-bezier(.22, 1, .36, 1) both;
+}
+body.page-leaving main {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Radial Theme View Transition */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* Sliding Navigation Indicator */
+.main-nav {
+  position: relative;
+}
+.nav-link {
+  padding: 5px 8px;
+  border-radius: 7px;
+  z-index: 1;
+}
+.nav-link::after { display: none; }
+.nav-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  border-radius: 7px;
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+  pointer-events: none;
+  opacity: 0;
+  transition: transform .28s cubic-bezier(.22, 1, .36, 1), width .28s cubic-bezier(.22, 1, .36, 1), opacity .18s ease;
+}
+.nav-pill.is-ready { opacity: 1; }
+
+/* Smart Sticky Header Scroll State */
+.site-header {
+  transition: box-shadow .28s ease, border-color .28s ease, background-color .28s ease, transform .28s ease;
+}
+.site-header.is-scrolled {
+  background: color-mix(in srgb, var(--paper) 94%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 24%, var(--line));
+  box-shadow: 0 10px 30px -8px rgb(0 0 0 / 16%);
+}
+
+/* Magnetic & Tactile Controls */
+.magnetic-btn {
+  transition: transform .22s cubic-bezier(.22, 1, .36, 1), background-color .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.magnetic-btn:active {
+  transform: scale(.96) !important;
+}
+
+/* Keyboard Shortcuts Modal & Footer Hint */
+.footer-shortcut-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font: 500 .52rem var(--mono);
+  cursor: pointer;
+  transition: color .18s ease, border-color .18s ease, background-color .18s ease;
+}
+.footer-shortcut-hint:hover {
+  color: var(--ink);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.footer-shortcut-hint kbd {
+  padding: 0 4px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  font: 500 .5rem var(--mono);
+  color: var(--accent);
+}
+
+.shortcuts-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  display: grid;
+  place-items: center;
+  padding: 20px 16px;
+  background: rgb(0 0 0 / 50%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .2s ease, visibility .2s ease;
+}
+.shortcuts-overlay.is-open { opacity: 1; visibility: visible; }
+.shortcuts-dialog {
+  width: min(400px, 100%);
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--surface) 96%, transparent);
+  box-shadow: 0 24px 64px rgb(0 0 0 / 38%), inset 0 1px 0 var(--depth-glint);
+  transform: translateY(10px) scale(.97);
+  transition: transform .22s cubic-bezier(.22, 1, .36, 1);
+}
+.shortcuts-overlay.is-open .shortcuts-dialog { transform: translateY(0) scale(1); }
+.shortcuts-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+.shortcut-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: .7rem;
+  color: var(--muted);
+}
+.shortcut-row:last-child { border-bottom: 0; }
+.shortcut-keys { display: inline-flex; align-items: center; gap: 4px; }
+.shortcut-keys kbd {
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 500 .56rem var(--mono);
+}
+
+@keyframes target-flash {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); }
+  50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent); }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+.is-target-flash {
+  animation: target-flash .9s ease-out;
+}
+
+@media (max-width: 520px) {
+  .footer-shortcut-hint { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.page-entering main, body.page-leaving main { animation: none !important; transform: none !important; opacity: 1 !important; }
+  .nav-pill, .magnetic-btn { transition: none !important; transform: none !important; }
+}
