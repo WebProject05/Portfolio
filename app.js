@@ -202,23 +202,25 @@ if (!prefersReducedMotion && "IntersectionObserver" in window && countTargets.le
 }
 
 if (!prefersReducedMotion && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-  document.querySelectorAll(".hero, .project-card").forEach((surface) => {
+  const tiltSurfaces = ".hero, .signal-row, .contributions-panel, .project-card, .toolkit-group, .closing-card, .contact-banner, .page-hero, .project-detail, .writing-entry, .writing-aside, .contact-panel";
+  document.querySelectorAll(tiltSurfaces).forEach((surface) => {
+    surface.classList.add("tilt-surface");
     surface.addEventListener("pointermove", (event) => {
       const bounds = surface.getBoundingClientRect();
       const x = ((event.clientX - bounds.left) / bounds.width) * 100;
       const y = ((event.clientY - bounds.top) / bounds.height) * 100;
       const pointerX = Math.max(0, Math.min(100, x));
       const pointerY = Math.max(0, Math.min(100, y));
+
       surface.style.setProperty("--pointer-x", `${pointerX}%`);
       surface.style.setProperty("--pointer-y", `${pointerY}%`);
-
-      if (surface.matches(".project-card")) {
-        surface.style.setProperty("--tilt-x", `${((50 - pointerY) / 50) * 1.5}deg`);
-        surface.style.setProperty("--tilt-y", `${((pointerX - 50) / 50) * 1.5}deg`);
-      }
+      surface.style.setProperty("--tilt-x", `${((50 - pointerY) / 50) * 3}deg`);
+      surface.style.setProperty("--tilt-y", `${((pointerX - 50) / 50) * 3}deg`);
     });
 
     surface.addEventListener("pointerleave", () => {
+      surface.style.removeProperty("--pointer-x");
+      surface.style.removeProperty("--pointer-y");
       surface.style.removeProperty("--tilt-x");
       surface.style.removeProperty("--tilt-y");
     });
