@@ -56,8 +56,20 @@
         </nav>
       </section>
 
+      <div class="project-filters" aria-label="Filter projects by technology">
+        <div class="filter-pills">
+          <button class="filter-pill is-active" type="button" data-project-filter="all">All</button>
+          <button class="filter-pill" type="button" data-project-filter="go">Go</button>
+          <button class="filter-pill" type="button" data-project-filter="distributed">Distributed Systems</button>
+          <button class="filter-pill" type="button" data-project-filter="networking">Networking</button>
+          <button class="filter-pill" type="button" data-project-filter="ml">Python / ML</button>
+          <button class="filter-pill" type="button" data-project-filter="node">Node.js</button>
+        </div>
+        <span class="filter-count" data-filter-count>4 of 4 projects</span>
+      </div>
+
       <div class="project-detail-list">
-        <article class="project-detail project-featured" id="gork">
+        <article class="project-detail project-featured" id="gork" data-tags="go,distributed">
           <div class="project-detail-heading">
             <div>
               <p class="eyebrow">01 · Performance</p>
@@ -81,7 +93,7 @@
           </div>
         </article>
 
-        <article class="project-detail project-green" id="adalife">
+        <article class="project-detail project-green" id="adalife" data-tags="go,distributed,ml">
           <div class="project-detail-heading">
             <div>
               <p class="eyebrow">02 · Distributed systems</p>
@@ -106,7 +118,7 @@
           </div>
         </article>
 
-        <article class="project-detail project-blue" id="gop2p">
+        <article class="project-detail project-blue" id="gop2p" data-tags="go,networking">
           <div class="project-detail-heading">
             <div>
               <p class="eyebrow">03 · Networking</p>
@@ -130,7 +142,7 @@
           </div>
         </article>
 
-        <article class="project-detail project-lilac" id="authforge">
+        <article class="project-detail project-lilac" id="authforge" data-tags="node">
           <div class="project-detail-heading">
             <div>
               <p class="eyebrow">04 · Backend</p>

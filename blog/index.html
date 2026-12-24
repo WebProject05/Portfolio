@@ -52,29 +52,32 @@
 
       <section class="writing-layout" aria-label="Articles and topics">
         <div class="writing-list">
-          <a class="writing-entry" href="https://medium.com/@ch.santosh2021/how-a-web-request-travels-through-the-7-layers-of-computer-networks-08286d7d212f" target="_blank" rel="noreferrer">
-            <div class="writing-meta"><time datetime="2026-01-25">Jan 25, 2026</time><span>·</span><span class="writing-tag">Computer networks</span></div>
+          <a class="writing-entry" data-topic="networks" href="https://medium.com/@ch.santosh2021/how-a-web-request-travels-through-the-7-layers-of-computer-networks-08286d7d212f" target="_blank" rel="noreferrer">
+            <div class="writing-meta"><time datetime="2026-01-25">Jan 25, 2026</time><span>·</span><span class="writing-tag">Computer networks</span><span class="writing-read-time">6 min read</span></div>
             <h2>How a Web Request Travels Through the 7 Layers of Computer Networks</h2>
             <p>How the OSI layers work together to carry a web request.</p>
             <i class="ri-arrow-up-right-line writing-arrow" aria-hidden="true"></i>
           </a>
-          <a class="writing-entry" href="https://medium.com/@ch.santosh2021/what-happens-when-you-dont-rate-limit-your-api-and-how-token-buckets-fix-it-a8320c2a37d9" target="_blank" rel="noreferrer">
-            <div class="writing-meta"><time datetime="2026-01-11">Jan 11, 2026</time><span>·</span><span class="writing-tag">Backend</span></div>
+          <a class="writing-entry" data-topic="backend,go" href="https://medium.com/@ch.santosh2021/what-happens-when-you-dont-rate-limit-your-api-and-how-token-buckets-fix-it-a8320c2a37d9" target="_blank" rel="noreferrer">
+            <div class="writing-meta"><time datetime="2026-01-11">Jan 11, 2026</time><span>·</span><span class="writing-tag">Backend</span><span class="writing-read-time">5 min read</span></div>
             <h2>What Happens When You Don’t Rate Limit Your API — and How Token Buckets Fix It</h2>
             <p>Why rate limits matter and how to build a token bucket in Go.</p>
             <i class="ri-arrow-up-right-line writing-arrow" aria-hidden="true"></i>
           </a>
-          <article class="writing-entry">
-            <div class="writing-meta"><span>Coming soon</span><span>·</span><span class="writing-tag">Distributed systems</span></div>
+          <article class="writing-entry" data-topic="distributed">
+            <div class="writing-meta"><span>Coming soon</span><span>·</span><span class="writing-tag">Distributed systems</span><span class="writing-read-time">Draft</span></div>
             <h2>Raft Consensus: Understanding Leader Election</h2>
             <p>How Raft elects a leader and replicates a log.</p>
           </article>
         </div>
         <aside class="writing-aside">
           <p class="eyebrow">Topics</p>
-          <h2>Also writing about</h2>
+          <h2>Filter by topic</h2>
           <div class="topic-list">
-            <span>Backend engineering</span><span>Distributed systems</span><span>Go</span><span>Computer networks</span><span>API design</span><span>Machine learning</span>
+            <button class="topic-pill" type="button" data-topic-filter="backend">Backend engineering</button>
+            <button class="topic-pill" type="button" data-topic-filter="distributed">Distributed systems</button>
+            <button class="topic-pill" type="button" data-topic-filter="go">Go</button>
+            <button class="topic-pill" type="button" data-topic-filter="networks">Computer networks</button>
           </div>
           <p>More posts on Medium.</p>
           <a class="text-link" href="https://medium.com/@ch.santosh2021" target="_blank" rel="noreferrer">Medium profile <i class="ri-arrow-right-up-line" aria-hidden="true"></i></a>

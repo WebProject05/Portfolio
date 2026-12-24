@@ -46,9 +46,12 @@
     <main>
       <section class="hero" aria-labelledby="hero-title">
         <div class="hero-copy">
-          <div class="identity">
-            <span class="identity-mark" aria-hidden="true">CS</span>
-            <span><strong>Chopperla Santosh</strong><small>Backend developer · IIIT Sri City</small></span>
+          <div class="identity-row">
+            <div class="identity">
+              <span class="identity-mark" aria-hidden="true">CS</span>
+              <span><strong>Chopperla Santosh</strong><small>Backend developer · IIIT Sri City</small></span>
+            </div>
+            <div class="availability-pill"><span class="status-dot" aria-hidden="true"></span><span>Open to <strong>backend &amp; systems</strong> roles</span></div>
           </div>
           <h1 id="hero-title">Backend systems,<br><span class="accent-text">built to scale.</span></h1>
           <p class="hero-lede">My work spans performance tooling, edge caching, and peer-to-peer networking.</p>
@@ -66,13 +69,14 @@
           <div class="art-orbit orbit-one"></div>
           <div class="art-orbit orbit-two"></div>
           <div class="art-core"><span>CS</span><i class="ri-code-s-slash-line" aria-hidden="true"></i></div>
-          <div class="system-flow" aria-hidden="true">
-            <span class="flow-node"><span class="flow-dot"></span>CLIENT</span>
-            <span class="flow-track"></span>
-            <span class="flow-node"><span class="flow-dot"></span>API</span>
-            <span class="flow-track"></span>
-            <span class="flow-node"><span class="flow-dot"></span>CACHE</span>
+          <div class="system-flow">
+            <button class="flow-node is-selected" type="button" data-flow-node="client"><span class="flow-dot"></span>CLIENT</button>
+            <span class="flow-track" aria-hidden="true"></span>
+            <button class="flow-node" type="button" data-flow-node="api"><span class="flow-dot"></span>API</button>
+            <span class="flow-track" aria-hidden="true"></span>
+            <button class="flow-node" type="button" data-flow-node="cache"><span class="flow-dot"></span>CACHE</button>
           </div>
+          <div class="flow-readout" data-flow-readout aria-live="polite"><strong>CLIENT</strong><span>100k+ req/s · 99.7% socket reuse (Gork)</span></div>
           <div class="art-group language-group">
             <span class="art-group-title">LANGUAGES</span>
             <span class="language-chip">Go</span>
@@ -135,7 +139,7 @@
             <h3>Gork</h3>
             <p class="project-kicker">Distributed API load testing &amp; telemetry CLI</p>
             <p class="project-copy">A Go load-testing CLI built for high throughput, precise latency breakdowns, and constant-memory profiling.</p>
-            <div class="tag-row"><span>Go</span><span>net/http</span><span>Concurrency</span><span>Telemetry</span></div>
+            <div class="tag-row"><span><i class="lang-dot lang-dot-go" aria-hidden="true"></i>Go</span><span>net/http</span><span>Concurrency</span><span>Telemetry</span></div>
           </article>
           <article class="project-card project-green">
             <a class="project-card-link" href="projects/#adalife" aria-label="Read more about AdaLife"></a>
@@ -143,7 +147,7 @@
             <h3>AdaLife</h3>
             <p class="project-kicker">Go edge-cache simulator + Python reinforcement-learning agent</p>
             <p class="project-copy">An edge-caching simulator combining a fast Go engine with a PyTorch agent over gRPC.</p>
-            <div class="tag-row"><span>Go</span><span>PyTorch</span><span>gRPC</span><span>Reinforcement learning</span></div>
+            <div class="tag-row"><span><i class="lang-dot lang-dot-go" aria-hidden="true"></i>Go</span><span><i class="lang-dot lang-dot-py" aria-hidden="true"></i>PyTorch</span><span>gRPC</span><span>Reinforcement learning</span></div>
           </article>
           <article class="project-card project-blue">
             <a class="project-card-link" href="projects/#gop2p" aria-label="Read more about GoP2P"></a>
@@ -151,7 +155,7 @@
             <h3>GoP2P</h3>
             <p class="project-kicker">Peer-to-peer mesh chat &amp; direct file transfer</p>
             <p class="project-copy">A Go mesh-chat and file-sharing tool with signaling-based discovery and direct peer connections.</p>
-            <div class="tag-row"><span>Go</span><span>TCP</span><span>AES-GCM</span><span>ECDH</span></div>
+            <div class="tag-row"><span><i class="lang-dot lang-dot-go" aria-hidden="true"></i>Go</span><span>TCP</span><span>AES-GCM</span><span>ECDH</span></div>
           </article>
           <article class="project-card project-lilac">
             <a class="project-card-link" href="projects/#authforge" aria-label="Read more about AuthForge"></a>
@@ -159,7 +163,7 @@
             <h3>AuthForge</h3>
             <p class="project-kicker">Authentication &amp; authorization service</p>
             <p class="project-copy">A REST API for registration, login, token refresh, and logout, with role-based access control.</p>
-            <div class="tag-row"><span>Node.js</span><span>Express</span><span>JWT</span><span>MongoDB</span></div>
+            <div class="tag-row"><span><i class="lang-dot lang-dot-node" aria-hidden="true"></i>Node.js</span><span>Express</span><span>JWT</span><span>MongoDB</span></div>
           </article>
         </div>
       </section>
@@ -170,11 +174,11 @@
           <p class="section-intro">Languages, frameworks, and tools I use.</p>
         </div>
         <div class="toolkit-grid">
-          <div class="toolkit-group"><span class="toolkit-number">01</span><div><h3>Languages</h3><p>Go · Python · TypeScript · JavaScript · C · C++</p></div></div>
-          <div class="toolkit-group"><span class="toolkit-number">02</span><div><h3>Backend &amp; APIs</h3><p>REST · gRPC · Protocol Buffers · Node.js · Express · FastAPI · Gin · GraphQL · RabbitMQ</p></div></div>
-          <div class="toolkit-group"><span class="toolkit-number">03</span><div><h3>Systems</h3><p>Concurrency · TCP/IP · Distributed systems · Computer networks</p></div></div>
-          <div class="toolkit-group"><span class="toolkit-number">04</span><div><h3>Data &amp; ML</h3><p>PostgreSQL · MongoDB · Redis · PyTorch · Deep RL · Transfer learning</p></div></div>
-          <div class="toolkit-group"><span class="toolkit-number">05</span><div><h3>Build &amp; ship</h3><p>Git · GitHub · CI/CD · Render · Cloudinary · Postman</p></div></div>
+          <div class="toolkit-group"><span class="toolkit-number">01</span><div><h3>Languages</h3><div class="toolkit-tags"><span class="skill-pill">Go</span><span class="skill-pill">Python</span><span class="skill-pill">TypeScript</span><span class="skill-pill">JavaScript</span><span class="skill-pill">C</span><span class="skill-pill">C++</span></div></div></div>
+          <div class="toolkit-group"><span class="toolkit-number">02</span><div><h3>Backend &amp; APIs</h3><div class="toolkit-tags"><span class="skill-pill">REST</span><span class="skill-pill">gRPC</span><span class="skill-pill">Protocol Buffers</span><span class="skill-pill">Node.js</span><span class="skill-pill">Express</span><span class="skill-pill">FastAPI</span><span class="skill-pill">Gin</span><span class="skill-pill">GraphQL</span><span class="skill-pill">RabbitMQ</span></div></div></div>
+          <div class="toolkit-group"><span class="toolkit-number">03</span><div><h3>Systems</h3><div class="toolkit-tags"><span class="skill-pill">Concurrency</span><span class="skill-pill">TCP/IP</span><span class="skill-pill">Distributed systems</span><span class="skill-pill">Computer networks</span></div></div></div>
+          <div class="toolkit-group"><span class="toolkit-number">04</span><div><h3>Data &amp; ML</h3><div class="toolkit-tags"><span class="skill-pill">PostgreSQL</span><span class="skill-pill">MongoDB</span><span class="skill-pill">Redis</span><span class="skill-pill">PyTorch</span><span class="skill-pill">Deep RL</span><span class="skill-pill">Transfer learning</span></div></div></div>
+          <div class="toolkit-group"><span class="toolkit-number">05</span><div><h3>Build &amp; ship</h3><div class="toolkit-tags"><span class="skill-pill">Git</span><span class="skill-pill">GitHub</span><span class="skill-pill">CI/CD</span><span class="skill-pill">Render</span><span class="skill-pill">Cloudinary</span><span class="skill-pill">Postman</span></div></div></div>
         </div>
       </section>
 
@@ -196,7 +200,10 @@
 
       <section class="contact-banner">
         <div><p class="eyebrow">Have something interesting in mind?</p><h2>Let’s build it<br><span>thoughtfully.</span></h2></div>
-        <a class="button button-light" href="mailto:prabhavasantosh.c24@iiits.in">Say hello <i class="ri-arrow-up-right-line" aria-hidden="true"></i></a>
+        <div class="hero-actions">
+          <button class="copy-btn" type="button" data-copy-email="prabhavasantosh.c24@iiits.in"><i class="ri-file-copy-line" aria-hidden="true"></i> Copy email</button>
+          <a class="button button-light" href="mailto:prabhavasantosh.c24@iiits.in">Say hello <i class="ri-arrow-up-right-line" aria-hidden="true"></i></a>
+        </div>
       </section>
     </main>
 

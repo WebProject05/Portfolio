@@ -4,28 +4,36 @@ if (/\/index\.html$/i.test(currentPath)) {
   window.history.replaceState(null, "", cleanPath + window.location.search + window.location.hash);
 }
 
+const isSubpage = Boolean(document.querySelector('link[href^="../styles.css"]'));
+const rootPath = isSubpage ? "../" : "./";
+
 const savedTheme = localStorage.getItem("portfolio-theme");
 if (savedTheme !== "light") {
   document.documentElement.classList.add("dark");
 }
 
+const toggleTheme = () => {
+  document.documentElement.classList.toggle("dark");
+  localStorage.setItem("portfolio-theme", document.documentElement.classList.contains("dark") ? "dark" : "light");
+  updateThemeButton();
+};
+
 const themeToggle = document.querySelector("[data-theme-toggle]");
-if (themeToggle) {
+const updateThemeButton = () => {
+  if (!themeToggle) return;
   const icon = themeToggle.querySelector("i");
   const themeColor = document.querySelector('meta[name="theme-color"]');
-  const updateThemeButton = () => {
-    const dark = document.documentElement.classList.contains("dark");
-    icon.className = dark ? "ri-sun-line" : "ri-moon-line";
-    themeToggle.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+  const dark = document.documentElement.classList.contains("dark");
+  icon.className = dark ? "ri-sun-line" : "ri-moon-line";
+  themeToggle.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+  if (themeColor) {
     themeColor.content = dark ? "#0a0a0a" : "#f7f7f5";
-  };
+  }
+};
 
+if (themeToggle) {
   updateThemeButton();
-  themeToggle.addEventListener("click", () => {
-    document.documentElement.classList.toggle("dark");
-    localStorage.setItem("portfolio-theme", document.documentElement.classList.contains("dark") ? "dark" : "light");
-    updateThemeButton();
-  });
+  themeToggle.addEventListener("click", toggleTheme);
 }
 
 document.querySelectorAll("[data-year]").forEach((element) => {
@@ -38,10 +46,74 @@ readingProgress.setAttribute("aria-hidden", "true");
 document.body.append(readingProgress);
 const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+// --- Toast Notification ---
+let toastStack = null;
+const showToast = (message) => {
+  if (!toastStack) {
+    toastStack = document.createElement("div");
+    toastStack.className = "toast-stack";
+    toastStack.setAttribute("aria-live", "polite");
+    document.body.append(toastStack);
+  }
+  const toast = document.createElement("div");
+  toast.className = "toast";
+  toast.innerHTML = `<i class="ri-check-line" aria-hidden="true"></i><span></span>`;
+  toast.querySelector("span").textContent = message;
+  toastStack.append(toast);
+  window.requestAnimationFrame(() => toast.classList.add("is-visible"));
+  window.setTimeout(() => {
+    toast.classList.remove("is-visible");
+    window.setTimeout(() => toast.remove(), 260);
+  }, 2600);
+};
+
+const copyText = async (text, label) => {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.append(area);
+      area.select();
+      document.execCommand("copy");
+      area.remove();
+    }
+    showToast(label || `Copied ${text}`);
+  } catch {
+    showToast("Unable to copy to clipboard");
+  }
+};
+
+document.querySelectorAll("[data-copy-email]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const email = button.dataset.copyEmail || "prabhavasantosh.c24@iiits.in";
+    copyText(email, `Copied ${email}`);
+  });
+});
+
+// --- GitHub Contribution Calendar + Custom Tooltip ---
 const contributionCalendar = document.querySelector("[data-contribution-calendar]");
 if (contributionCalendar) {
   const contributionSummary = document.querySelector("[data-contribution-summary]");
   const contributionMonths = document.querySelector("[data-contribution-months]");
+  const tooltip = document.createElement("div");
+  tooltip.className = "contribution-tooltip";
+  tooltip.setAttribute("aria-hidden", "true");
+  document.body.append(tooltip);
+
+  const showCellTooltip = (cell) => {
+    const text = cell.dataset.tooltip;
+    if (!text) return;
+    const rect = cell.getBoundingClientRect();
+    tooltip.textContent = text;
+    tooltip.style.left = `${rect.left + rect.width / 2}px`;
+    tooltip.style.top = `${rect.top}px`;
+    tooltip.classList.add("is-visible");
+  };
+  const hideCellTooltip = () => tooltip.classList.remove("is-visible");
 
   fetch("https://github-contributions-api.jogruber.de/v4/WebProject05?y=last", {
     headers: { Accept: "application/json" }
@@ -97,10 +169,18 @@ if (contributionCalendar) {
           if (day) {
             const count = Number(day.count);
             const level = Math.max(0, Math.min(4, Number(day.level) || 0));
+            const formattedDate = new Intl.DateTimeFormat("en", {
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+              timeZone: "UTC"
+            }).format(new Date(`${day.date}T00:00:00Z`));
             cell.className = "contribution-cell";
             cell.dataset.level = String(level);
-            cell.title = `${count} contribution${count === 1 ? "" : "s"} on ${day.date}`;
+            cell.dataset.tooltip = `${count} contribution${count === 1 ? "" : "s"} · ${formattedDate}`;
             cell.setAttribute("aria-hidden", "true");
+            cell.addEventListener("pointerenter", () => showCellTooltip(cell));
+            cell.addEventListener("pointerleave", hideCellTooltip);
           } else {
             cell.className = "contribution-cell contribution-cell-empty";
             cell.setAttribute("aria-hidden", "true");
@@ -139,12 +219,87 @@ if (contributionCalendar) {
     });
 }
 
+// --- Interactive Hero System Flow Telemetry ---
+const flowNodes = document.querySelectorAll("[data-flow-node]");
+const flowReadout = document.querySelector("[data-flow-readout]");
+if (flowNodes.length && flowReadout) {
+  const flowMetrics = {
+    client: { label: "CLIENT", metric: "100k+ req/s · 99.7% socket reuse (Gork)" },
+    api: { label: "API", metric: "20 μs RL decision · gRPC + Protobuf (AdaLife)" },
+    cache: { label: "CACHE", metric: "78.81% hit rate · 70M+ reqs simulated (AdaLife)" }
+  };
+  flowNodes.forEach((node) => {
+    node.addEventListener("click", () => {
+      const key = node.dataset.flowNode;
+      const info = flowMetrics[key];
+      if (!info) return;
+      flowNodes.forEach((n) => n.classList.remove("is-selected"));
+      node.classList.add("is-selected");
+      flowReadout.innerHTML = `<strong>${info.label}</strong><span>${info.metric}</span>`;
+    });
+  });
+}
+
+// --- Project Filters (Projects Page) ---
+const filterPills = document.querySelectorAll("[data-project-filter]");
+const projectDetails = document.querySelectorAll(".project-detail[data-tags]");
+const filterCount = document.querySelector("[data-filter-count]");
+if (filterPills.length && projectDetails.length) {
+  const applyFilter = (tag) => {
+    let visible = 0;
+    projectDetails.forEach((card) => {
+      const tags = (card.dataset.tags || "").split(",").map((t) => t.trim());
+      const match = tag === "all" || tags.includes(tag);
+      card.classList.toggle("is-hidden", !match);
+      if (match) visible += 1;
+    });
+    if (filterCount) {
+      filterCount.textContent = `${visible} of ${projectDetails.length} projects`;
+    }
+  };
+
+  filterPills.forEach((pill) => {
+    pill.addEventListener("click", () => {
+      filterPills.forEach((p) => p.classList.remove("is-active"));
+      pill.classList.add("is-active");
+      applyFilter(pill.dataset.projectFilter);
+    });
+  });
+}
+
+// --- Live Local Time (Contact Page) ---
+const localTimeEl = document.querySelector("[data-local-time]");
+if (localTimeEl) {
+  const updateLocalTime = () => {
+    localTimeEl.textContent = new Intl.DateTimeFormat("en-IN", {
+      timeZone: "Asia/Kolkata",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true
+    }).format(new Date());
+  };
+  updateLocalTime();
+  window.setInterval(updateLocalTime, 30000);
+}
+
+// --- Reading Progress & Scroll-to-Top ---
+const scrollTopBtn = document.createElement("button");
+scrollTopBtn.type = "button";
+scrollTopBtn.className = "scroll-top-btn";
+scrollTopBtn.setAttribute("aria-label", "Back to top");
+scrollTopBtn.innerHTML = '<i class="ri-arrow-up-line" aria-hidden="true"></i>';
+scrollTopBtn.addEventListener("click", () => {
+  window.scrollTo({ top: 0, behavior: prefersReducedMotion ? "auto" : "smooth" });
+});
+document.body.append(scrollTopBtn);
+
 let progressUpdateScheduled = false;
 const updateReadingProgress = () => {
   progressUpdateScheduled = false;
   const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
   const progress = scrollableHeight > 0 ? Math.max(0, Math.min(window.scrollY / scrollableHeight, 1)) : 0;
   readingProgress.style.transform = `scaleX(${progress})`;
+  scrollTopBtn.classList.toggle("is-visible", window.scrollY > 360);
 };
 const scheduleProgressUpdate = () => {
   if (!progressUpdateScheduled) {
@@ -158,6 +313,172 @@ window.addEventListener("resize", scheduleProgressUpdate);
 window.addEventListener("load", scheduleProgressUpdate, { once: true });
 scheduleProgressUpdate();
 
+// --- Command Palette (Ctrl+K / Cmd+K) ---
+const headerActions = document.querySelector(".header-actions");
+if (headerActions) {
+  const isMac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
+  const cmdTrigger = document.createElement("button");
+  cmdTrigger.type = "button";
+  cmdTrigger.className = "cmd-trigger";
+  cmdTrigger.setAttribute("aria-label", "Open command palette");
+  cmdTrigger.innerHTML = `<i class="ri-search-line" aria-hidden="true"></i><span>Menu</span><kbd>${isMac ? "⌘K" : "Ctrl K"}</kbd>`;
+  headerActions.prepend(cmdTrigger);
+
+  const overlay = document.createElement("div");
+  overlay.className = "cmd-overlay";
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-modal", "true");
+  overlay.setAttribute("aria-label", "Command palette");
+  overlay.innerHTML = `
+    <div class="cmd-dialog">
+      <div class="cmd-input-wrap">
+        <i class="ri-terminal-line" aria-hidden="true"></i>
+        <input class="cmd-input" type="text" placeholder="Jump to page, project, or action..." autocomplete="off" spellcheck="false">
+        <span class="cmd-esc">ESC</span>
+      </div>
+      <div class="cmd-list" role="listbox"></div>
+    </div>
+  `;
+  document.body.append(overlay);
+
+  const input = overlay.querySelector(".cmd-input");
+  const list = overlay.querySelector(".cmd-list");
+
+  const commands = [
+    { group: "Navigate", icon: "ri-home-4-line", label: "Home", hint: "Overview", action: () => { window.location.href = rootPath; } },
+    { group: "Navigate", icon: "ri-stack-line", label: "Projects", hint: "Case studies", action: () => { window.location.href = `${rootPath}projects/`; } },
+    { group: "Navigate", icon: "ri-quill-pen-line", label: "Writing", hint: "Articles & notes", action: () => { window.location.href = `${rootPath}blog/`; } },
+    { group: "Navigate", icon: "ri-mail-send-line", label: "Contact", hint: "Get in touch", action: () => { window.location.href = `${rootPath}contact/`; } },
+    { group: "Projects", icon: "ri-speed-up-line", label: "Gork", hint: "Go · Load testing CLI", action: () => { window.location.href = `${rootPath}projects/#gork`; } },
+    { group: "Projects", icon: "ri-cpu-line", label: "AdaLife", hint: "Go + PyTorch · RL Edge Cache", action: () => { window.location.href = `${rootPath}projects/#adalife`; } },
+    { group: "Projects", icon: "ri-share-line", label: "GoP2P", hint: "Go · P2P Mesh Chat", action: () => { window.location.href = `${rootPath}projects/#gop2p`; } },
+    { group: "Projects", icon: "ri-shield-keyhole-line", label: "AuthForge", hint: "Node.js · RBAC Auth API", action: () => { window.location.href = `${rootPath}projects/#authforge`; } },
+    { group: "Actions", icon: "ri-contrast-2-line", label: "Toggle theme", hint: "Light / Dark", action: () => { toggleTheme(); } },
+    { group: "Actions", icon: "ri-file-copy-line", label: "Copy email address", hint: "prabhavasantosh.c24@iiits.in", action: () => { copyText("prabhavasantosh.c24@iiits.in", "Copied prabhavasantosh.c24@iiits.in"); } },
+    { group: "Links", icon: "ri-github-line", label: "GitHub profile", hint: "@WebProject05", action: () => { window.open("https://github.com/WebProject05", "_blank", "noreferrer"); } },
+    { group: "Links", icon: "ri-linkedin-line", label: "LinkedIn", hint: "Connect", action: () => { window.open("https://www.linkedin.com/in/chopperla-santosh-29835431b/", "_blank", "noreferrer"); } },
+    { group: "Links", icon: "ri-medium-line", label: "Medium", hint: "Articles", action: () => { window.open("https://medium.com/@ch.santosh2021", "_blank", "noreferrer"); } }
+  ];
+
+  let activeIndex = 0;
+  let filteredCommands = commands;
+
+  const renderCommands = () => {
+    const query = input.value.trim().toLowerCase();
+    filteredCommands = commands.filter((cmd) => (
+      cmd.label.toLowerCase().includes(query) ||
+      cmd.hint.toLowerCase().includes(query) ||
+      cmd.group.toLowerCase().includes(query)
+    ));
+    activeIndex = Math.max(0, Math.min(activeIndex, filteredCommands.length - 1));
+    list.innerHTML = "";
+
+    if (!filteredCommands.length) {
+      list.innerHTML = '<div class="cmd-empty">No matching commands</div>';
+      return;
+    }
+
+    let lastGroup = "";
+    filteredCommands.forEach((cmd, index) => {
+      if (cmd.group !== lastGroup) {
+        const groupLabel = document.createElement("div");
+        groupLabel.className = "cmd-group-label";
+        groupLabel.textContent = cmd.group;
+        list.append(groupLabel);
+        lastGroup = cmd.group;
+      }
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `cmd-item${index === activeIndex ? " is-active" : ""}`;
+      btn.setAttribute("role", "option");
+      btn.setAttribute("aria-selected", String(index === activeIndex));
+      btn.innerHTML = `
+        <span class="cmd-item-left"><i class="${cmd.icon}" aria-hidden="true"></i><span>${cmd.label}</span></span>
+        <span class="cmd-item-hint">${cmd.hint}</span>
+      `;
+      btn.addEventListener("mouseenter", () => {
+        activeIndex = index;
+        updateActiveItem();
+      });
+      btn.addEventListener("click", () => {
+        closePalette();
+        cmd.action();
+      });
+      list.append(btn);
+    });
+  };
+
+  const updateActiveItem = () => {
+    const items = list.querySelectorAll(".cmd-item");
+    items.forEach((item, idx) => {
+      const active = idx === activeIndex;
+      item.classList.toggle("is-active", active);
+      item.setAttribute("aria-selected", String(active));
+      if (active) {
+        item.scrollIntoView({ block: "nearest" });
+      }
+    });
+  };
+
+  const openPalette = () => {
+    overlay.classList.add("is-open");
+    input.value = "";
+    activeIndex = 0;
+    renderCommands();
+    window.requestAnimationFrame(() => input.focus());
+  };
+
+  const closePalette = () => {
+    overlay.classList.remove("is-open");
+  };
+
+  cmdTrigger.addEventListener("click", openPalette);
+  overlay.addEventListener("click", (event) => {
+    if (event.target === overlay) closePalette();
+  });
+  input.addEventListener("input", () => {
+    activeIndex = 0;
+    renderCommands();
+  });
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      if (filteredCommands.length) {
+        activeIndex = (activeIndex + 1) % filteredCommands.length;
+        updateActiveItem();
+      }
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      if (filteredCommands.length) {
+        activeIndex = (activeIndex - 1 + filteredCommands.length) % filteredCommands.length;
+        updateActiveItem();
+      }
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      if (filteredCommands[activeIndex]) {
+        const chosen = filteredCommands[activeIndex];
+        closePalette();
+        chosen.action();
+      }
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+      event.preventDefault();
+      if (overlay.classList.contains("is-open")) {
+        closePalette();
+      } else {
+        openPalette();
+      }
+    } else if (event.key === "Escape" && overlay.classList.contains("is-open")) {
+      closePalette();
+    }
+  });
+}
+
+// --- Scroll Reveal & Count-Up ---
 const revealSelector = ".hero, .signal-row, .project-card, .toolkit-group, .closing-card, .contact-banner, .page-hero, .project-detail, .writing-entry, .writing-aside, .contact-panel";
 const revealTargets = document.querySelectorAll(revealSelector);
 const countTargets = document.querySelectorAll("[data-count-up]");
@@ -165,10 +486,7 @@ const countTargets = document.querySelectorAll("[data-count-up]");
 if (!prefersReducedMotion && "IntersectionObserver" in window && countTargets.length) {
   const countObserver = new IntersectionObserver((entries, observer) => {
     entries.forEach((entry) => {
-      if (!entry.isIntersecting) {
-        return;
-      }
-
+      if (!entry.isIntersecting) return;
       observer.unobserve(entry.target);
       const target = Number(entry.target.dataset.countUp);
       const precision = Number(entry.target.dataset.countPrecision || 0);
@@ -179,21 +497,15 @@ if (!prefersReducedMotion && "IntersectionObserver" in window && countTargets.le
 
       const duration = 1000;
       let startTime;
-
       const animateCount = (timestamp) => {
-        if (startTime === undefined) {
-          startTime = timestamp;
-        }
-
+        if (startTime === undefined) startTime = timestamp;
         const progress = Math.min((timestamp - startTime) / duration, 1);
         const easedProgress = 1 - Math.pow(1 - progress, 3);
         entry.target.textContent = (target * easedProgress).toFixed(precision);
-
         if (progress < 1) {
           window.requestAnimationFrame(animateCount);
         }
       };
-
       window.requestAnimationFrame(animateCount);
     });
   }, { threshold: 0.6 });
@@ -201,30 +513,103 @@ if (!prefersReducedMotion && "IntersectionObserver" in window && countTargets.le
   countTargets.forEach((target) => countObserver.observe(target));
 }
 
-if (!prefersReducedMotion && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-  const tiltSurfaces = ".hero, .signal-row, .contributions-panel, .project-card, .toolkit-group, .closing-card, .contact-banner, .page-hero, .project-detail, .writing-entry, .writing-aside, .contact-panel";
-  document.querySelectorAll(tiltSurfaces).forEach((surface) => {
-    surface.classList.add("tilt-surface");
-    surface.addEventListener("pointermove", (event) => {
-      const bounds = surface.getBoundingClientRect();
-      const x = ((event.clientX - bounds.left) / bounds.width) * 100;
-      const y = ((event.clientY - bounds.top) / bounds.height) * 100;
-      const pointerX = Math.max(0, Math.min(100, x));
-      const pointerY = Math.max(0, Math.min(100, y));
+// --- Writing Topic Filter (Blog Page) ---
+const topicPills = document.querySelectorAll("[data-topic-filter]");
+const writingEntries = document.querySelectorAll(".writing-entry[data-topic]");
+if (topicPills.length && writingEntries.length) {
+  let activeTopic = "";
+  topicPills.forEach((pill) => {
+    pill.addEventListener("click", () => {
+      const topic = pill.dataset.topicFilter;
+      activeTopic = activeTopic === topic ? "" : topic;
+      topicPills.forEach((p) => p.classList.toggle("is-active", p.dataset.topicFilter === activeTopic));
+      writingEntries.forEach((entry) => {
+        const entryTopics = (entry.dataset.topic || "").split(",").map((t) => t.trim());
+        const show = !activeTopic || entryTopics.includes(activeTopic);
+        entry.classList.toggle("is-hidden", !show);
+      });
+    });
+  });
+}
 
-      surface.style.setProperty("--pointer-x", `${pointerX}%`);
-      surface.style.setProperty("--pointer-y", `${pointerY}%`);
-      surface.style.setProperty("--tilt-x", `${((50 - pointerY) / 50) * 3}deg`);
-      surface.style.setProperty("--tilt-y", `${((pointerX - 50) / 50) * 3}deg`);
+// --- Spring-Interpolated 3D Card Tilt Physics ---
+if (!prefersReducedMotion && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+  const cardSelector = ".project-card, .closing-card, .writing-entry, .contact-panel";
+  const panelSelector = ".hero, .signal-row, .contributions-panel, .contact-banner, .page-hero, .project-detail, .writing-aside";
+
+  const attachTilt = (surface, maxTilt, lift, scale) => {
+    surface.classList.add("tilt-surface");
+    let targetX = 0;
+    let targetY = 0;
+    let currentX = 0;
+    let currentY = 0;
+    let isHovered = false;
+    let rafId = 0;
+
+    const updateTargetFromEvent = (event) => {
+      const bounds = surface.getBoundingClientRect();
+      if (!bounds.width || !bounds.height) return;
+      const x = Math.max(0, Math.min(100, ((event.clientX - bounds.left) / bounds.width) * 100));
+      const y = Math.max(0, Math.min(100, ((event.clientY - bounds.top) / bounds.height) * 100));
+
+      surface.style.setProperty("--pointer-x", `${x.toFixed(1)}%`);
+      surface.style.setProperty("--pointer-y", `${y.toFixed(1)}%`);
+      targetX = ((50 - y) / 50) * maxTilt;
+      targetY = ((x - 50) / 50) * maxTilt;
+    };
+
+    const tick = () => {
+      const ease = isHovered ? 0.34 : 0.2;
+      currentX += (targetX - currentX) * ease;
+      currentY += (targetY - currentY) * ease;
+
+      surface.style.setProperty("--tilt-x", `${currentX.toFixed(3)}deg`);
+      surface.style.setProperty("--tilt-y", `${currentY.toFixed(3)}deg`);
+      surface.style.setProperty("--shadow-x", `${(-currentY * 1.5).toFixed(1)}px`);
+      surface.style.setProperty("--shadow-y", `${(18 + currentX * 1.4).toFixed(1)}px`);
+
+      const settled = !isHovered && Math.abs(currentX) < 0.02 && Math.abs(currentY) < 0.02;
+      if (settled) {
+        surface.classList.remove("is-tilting");
+        surface.style.removeProperty("--tilt-x");
+        surface.style.removeProperty("--tilt-y");
+        surface.style.removeProperty("--shadow-x");
+        surface.style.removeProperty("--shadow-y");
+        surface.style.removeProperty("--lift");
+        surface.style.removeProperty("--tilt-scale");
+        rafId = 0;
+        return;
+      }
+
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    surface.addEventListener("pointerenter", (event) => {
+      isHovered = true;
+      surface.classList.add("is-tilting");
+      surface.style.setProperty("--lift", `${lift}px`);
+      surface.style.setProperty("--tilt-scale", String(scale));
+      updateTargetFromEvent(event);
+      if (!rafId) rafId = window.requestAnimationFrame(tick);
+    });
+
+    surface.addEventListener("pointermove", (event) => {
+      updateTargetFromEvent(event);
+      if (!rafId) rafId = window.requestAnimationFrame(tick);
     });
 
     surface.addEventListener("pointerleave", () => {
+      isHovered = false;
+      targetX = 0;
+      targetY = 0;
       surface.style.removeProperty("--pointer-x");
       surface.style.removeProperty("--pointer-y");
-      surface.style.removeProperty("--tilt-x");
-      surface.style.removeProperty("--tilt-y");
+      if (!rafId) rafId = window.requestAnimationFrame(tick);
     });
-  });
+  };
+
+  document.querySelectorAll(cardSelector).forEach((el) => attachTilt(el, 8, -6, 1.016));
+  document.querySelectorAll(panelSelector).forEach((el) => attachTilt(el, 2.2, -2, 1.004));
 }
 
 if (!prefersReducedMotion && "IntersectionObserver" in window && revealTargets.length) {
