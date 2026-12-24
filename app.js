@@ -633,26 +633,159 @@ if (!prefersReducedMotion && "IntersectionObserver" in window && revealTargets.l
 }
 
 
-// --- Interactive Systems Lab ---
-const labTabs = document.querySelectorAll("[data-lab-tab]");
-const labPanels = document.querySelectorAll("[data-lab-panel]");
-if (labTabs.length && labPanels.length) {
-  labTabs.forEach((tab) => {
-    tab.addEventListener("click", () => {
-      const target = tab.dataset.labTab;
-      labTabs.forEach((t) => {
-        const active = t.dataset.labTab === target;
-        t.classList.toggle("is-active", active);
-        t.setAttribute("aria-selected", String(active));
+// --- Ambient Cursor Aura ---
+if (!prefersReducedMotion && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+  const aura = document.createElement("div");
+  aura.className = "cursor-aura";
+  aura.setAttribute("aria-hidden", "true");
+  document.body.prepend(aura);
+
+  let auraRaf = 0;
+  let mx = 0;
+  let my = 0;
+  document.addEventListener("pointermove", (event) => {
+    mx = event.clientX;
+    my = event.clientY;
+    aura.classList.add("is-active");
+    if (!auraRaf) {
+      auraRaf = window.requestAnimationFrame(() => {
+        aura.style.setProperty("--mouse-x", `${mx}px`);
+        aura.style.setProperty("--mouse-y", `${my}px`);
+        auraRaf = 0;
       });
-      labPanels.forEach((p) => {
-        p.classList.toggle("is-active", p.dataset.labPanel === target);
-      });
+    }
+  }, { passive: true });
+}
+
+// --- Project Quick Specs Modal ---
+const specsButtons = document.querySelectorAll("[data-project-specs]");
+if (specsButtons.length) {
+  const projectSpecs = {
+    gork: {
+      eyebrow: "01 · Performance",
+      title: "Gork",
+      kicker: "Distributed API load testing & telemetry CLI",
+      metrics: [
+        ["Throughput", "100k+ req/s"],
+        ["Socket Reuse", "99.7%"],
+        ["Histogram", "27 ns/op (0 alloc)"]
+      ],
+      points: [
+        "Concurrent goroutine worker pools with sync.Pool resource reuse (~8 KB/worker).",
+        "Online 1,000-bucket logarithmic latency histogram with zero heap allocations.",
+        "Per-phase httptrace breakdown: DNS, TCP, TLS, TTFB, and transfer time."
+      ],
+      github: "https://github.com/WebProject05/Gork",
+      caseStudy: "projects/#gork"
+    },
+    adalife: {
+      eyebrow: "02 · Distributed systems",
+      title: "AdaLife",
+      kicker: "Go edge-cache simulator + Python RL agent over gRPC",
+      metrics: [
+        ["Hit Rate", "78.81%"],
+        ["Trace Scale", "70M+ reqs"],
+        ["RL Decision", "~20 μs"]
+      ],
+      points: [
+        "Probationary admission tier filters one-off scans before they evict hot objects.",
+        "O(1) 12-feature state vector sent from Go engine to PyTorch SMDP-DDQL over gRPC.",
+        "Increased total utility by 66% and cut eviction churn by 36.3% vs DDQL baseline."
+      ],
+      github: "https://github.com/WebProject05/CachingSim",
+      caseStudy: "projects/#adalife"
+    },
+    gop2p: {
+      eyebrow: "03 · Networking",
+      title: "GoP2P",
+      kicker: "Peer-to-peer mesh chat & direct TCP file transfer",
+      metrics: [
+        ["Key Exchange", "P-256 ECDH"],
+        ["Encryption", "AES-256-GCM"],
+        ["Transport", "Direct TCP"]
+      ],
+      points: [
+        "Signaling server introduces peers; chat and file streams run directly over TCP.",
+        "Custom handshake derives per-connection shared secrets for encrypted messaging.",
+        "Goroutines + RWMutex manage concurrent peer sessions and room state safely."
+      ],
+      github: "https://github.com/WebProject05/GoP2P",
+      caseStudy: "projects/#gop2p"
+    },
+    authforge: {
+      eyebrow: "04 · Backend",
+      title: "AuthForge",
+      kicker: "Authentication & authorization REST service",
+      metrics: [
+        ["Auth", "JWT + Refresh"],
+        ["Access", "RBAC"],
+        ["Storage", "MongoDB"]
+      ],
+      points: [
+        "Full account lifecycle: registration, login, token refresh, and secure logout.",
+        "Reusable middleware-based role checks for admin, moderator, and user routes.",
+        "Media handling via Cloudinary with automated CI/CD deployment on Render."
+      ],
+      github: "https://github.com/WebProject05",
+      caseStudy: "projects/#authforge"
+    }
+  };
+
+  const specsOverlay = document.createElement("div");
+  specsOverlay.className = "specs-overlay";
+  specsOverlay.setAttribute("role", "dialog");
+  specsOverlay.setAttribute("aria-modal", "true");
+  specsOverlay.setAttribute("aria-label", "Project quick specs");
+  specsOverlay.innerHTML = `
+    <div class="specs-dialog">
+      <div class="specs-head">
+        <div><p class="eyebrow" data-specs-eyebrow></p><h3 data-specs-title></h3></div>
+        <button class="specs-close" type="button" data-specs-close aria-label="Close specs"><i class="ri-close-line" aria-hidden="true"></i></button>
+      </div>
+      <p class="specs-kicker" data-specs-kicker></p>
+      <div class="specs-metrics" data-specs-metrics></div>
+      <ul class="specs-list" data-specs-list></ul>
+      <div class="specs-footer">
+        <a class="detail-github" data-specs-github target="_blank" rel="noreferrer">GitHub <i class="ri-arrow-up-right-line" aria-hidden="true"></i></a>
+        <a class="button button-dark" data-specs-study>Full case study <i class="ri-arrow-right-line" aria-hidden="true"></i></a>
+      </div>
+    </div>
+  `;
+  document.body.append(specsOverlay);
+
+  const closeSpecs = () => specsOverlay.classList.remove("is-open");
+  specsOverlay.querySelector("[data-specs-close]").addEventListener("click", closeSpecs);
+  specsOverlay.addEventListener("click", (event) => {
+    if (event.target === specsOverlay) closeSpecs();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && specsOverlay.classList.contains("is-open")) closeSpecs();
+  });
+
+  specsButtons.forEach((btn) => {
+    btn.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      const data = projectSpecs[btn.dataset.projectSpecs];
+      if (!data) return;
+
+      specsOverlay.querySelector("[data-specs-eyebrow]").textContent = data.eyebrow;
+      specsOverlay.querySelector("[data-specs-title]").textContent = data.title;
+      specsOverlay.querySelector("[data-specs-kicker]").textContent = data.kicker;
+      specsOverlay.querySelector("[data-specs-metrics]").innerHTML = data.metrics
+        .map(([label, val]) => `<div class="specs-metric"><span>${label}</span><strong>${val}</strong></div>`)
+        .join("");
+      specsOverlay.querySelector("[data-specs-list]").innerHTML = data.points
+        .map((pt) => `<li>${pt}</li>`)
+        .join("");
+      specsOverlay.querySelector("[data-specs-github]").href = data.github;
+      specsOverlay.querySelector("[data-specs-study]").href = data.caseStudy;
+      specsOverlay.classList.add("is-open");
     });
   });
 }
 
-// 1. cs-shell Interactive Terminal
+// --- cs-shell Interactive Terminal ---
 const termScreen = document.querySelector("[data-terminal-screen]");
 const termForm = document.querySelector("[data-terminal-form]");
 const termInput = document.querySelector("[data-terminal-input]");
@@ -800,170 +933,14 @@ if (termScreen && termForm && termInput) {
       termInput.focus();
     });
   });
-}
 
-// 2. AdaLife Edge Cache Simulator
-const cacheSlotsEl = document.querySelector("[data-cache-slots]");
-if (cacheSlotsEl) {
-  const CAPACITY = 6;
-  const policySelect = document.querySelector("[data-cache-policy]");
-  const workloadSelect = document.querySelector("[data-cache-workload]");
-  const stepBtn = document.querySelector("[data-cache-step]");
-  const burstBtn = document.querySelector("[data-cache-burst]");
-  const resetBtn = document.querySelector("[data-cache-reset]");
-  const reqsEl = document.querySelector("[data-cache-reqs]");
-  const hitRateEl = document.querySelector("[data-cache-hitrate]");
-  const evictionsEl = document.querySelector("[data-cache-evictions]");
-  const latencyEl = document.querySelector("[data-cache-latency]");
-  const logEl = document.querySelector("[data-cache-log]");
-
-  let cache = [];
-  let probationary = new Set();
-  let totalReqs = 0;
-  let hits = 0;
-  let evictions = 0;
-  let totalLatency = 0;
-  let tickClock = 0;
-  let scanCounter = 0;
-  let burstTimer = 0;
-
-  const renderSlots = (hitKey = "", evictKey = "") => {
-    cacheSlotsEl.innerHTML = "";
-    for (let i = 0; i < CAPACITY; i += 1) {
-      const slot = document.createElement("div");
-      const entry = cache[i];
-      if (entry) {
-        slot.className = `cache-slot is-filled${entry.key === hitKey ? " is-hit" : ""}${entry.key === evictKey ? " is-evict" : ""}`;
-        slot.innerHTML = `<span class="cache-slot-key">${entry.key}</span><span class="cache-slot-meta">freq ${entry.freq} · ${entry.size}KB</span>`;
-      } else {
-        slot.className = "cache-slot";
-        slot.innerHTML = `<span class="cache-slot-key">—</span><span class="cache-slot-meta">empty</span>`;
-      }
-      cacheSlotsEl.append(slot);
-    }
-  };
-
-  const updateMetrics = () => {
-    reqsEl.textContent = String(totalReqs);
-    const rate = totalReqs ? (hits / totalReqs) * 100 : 0;
-    hitRateEl.textContent = `${rate.toFixed(1)}%`;
-    evictionsEl.textContent = String(evictions);
-    const avgLat = totalReqs ? totalLatency / totalReqs : 0;
-    latencyEl.textContent = `${avgLat.toFixed(1)} ms`;
-  };
-
-  const nextKey = () => {
-    const workload = workloadSelect.value;
-    if (workload === "scan") {
-      if (Math.random() < 0.55) {
-        const hot = ["/cfg", "/auth", "/feed"];
-        return hot[Math.floor(Math.random() * hot.length)];
-      }
-      scanCounter = (scanCounter % 14) + 1;
-      return `/scan/${scanCounter}`;
-    }
-    const r = Math.random();
-    if (r < 0.48) return ["/img/01", "/api/v1", "/js/app"][Math.floor(Math.random() * 3)];
-    if (r < 0.78) return ["/css/ui", "/cdn/04", "/usr/me"][Math.floor(Math.random() * 3)];
-    return ["/obj/a", "/obj/b", "/obj/c", "/obj/d", "/obj/e"][Math.floor(Math.random() * 5)];
-  };
-
-  const stepRequest = () => {
-    const key = nextKey();
-    const policy = policySelect.value;
-    totalReqs += 1;
-    tickClock += 1;
-
-    const existing = cache.find((item) => item.key === key);
-    if (existing) {
-      hits += 1;
-      existing.freq += 1;
-      existing.lastUsed = tickClock;
-      totalLatency += 1.2;
-      renderSlots(key, "");
-      updateMetrics();
-      logEl.innerHTML = `<strong>HIT</strong> GET ${key} · 1.2 ms (${policy.toUpperCase()})`;
-      return;
-    }
-
-    totalLatency += 42.0;
-
-    if (policy === "adalife" && !probationary.has(key) && cache.length >= CAPACITY) {
-      probationary.add(key);
-      if (probationary.size > 16) {
-        const first = probationary.values().next().value;
-        probationary.delete(first);
-      }
-      renderSlots("", "");
-      updateMetrics();
-      logEl.innerHTML = `MISS GET ${key} · filtered by probationary tier (0 evictions)`;
-      return;
-    }
-
-    let evictedKey = "";
-    if (cache.length >= CAPACITY) {
-      let victimIdx = 0;
-      if (policy === "lru") {
-        cache.forEach((item, idx) => {
-          if (item.lastUsed < cache[victimIdx].lastUsed) victimIdx = idx;
-        });
-      } else if (policy === "lfu") {
-        cache.forEach((item, idx) => {
-          if (item.freq < cache[victimIdx].freq) victimIdx = idx;
-        });
-      } else {
-        const score = (item) => (item.freq * 2.2) / Math.log2(item.size + 2) - (tickClock - item.lastUsed) * 0.15;
-        cache.forEach((item, idx) => {
-          if (score(item) < score(cache[victimIdx])) victimIdx = idx;
-        });
-      }
-      evictedKey = cache[victimIdx].key;
-      cache.splice(victimIdx, 1);
-      evictions += 1;
-    }
-
-    const size = Math.floor(Math.random() * 48) + 8;
-    cache.push({ key, freq: 1, lastUsed: tickClock, size });
-    renderSlots("", evictedKey);
-    updateMetrics();
-    logEl.innerHTML = `MISS GET ${key} · 42.0 ms${evictedKey ? ` · evicted ${evictedKey}` : ""}`;
-  };
-
-  const resetSim = () => {
-    if (burstTimer) {
-      window.clearInterval(burstTimer);
-      burstTimer = 0;
-    }
-    cache = [];
-    probationary.clear();
-    totalReqs = 0;
-    hits = 0;
-    evictions = 0;
-    totalLatency = 0;
-    tickClock = 0;
-    scanCounter = 0;
-    renderSlots();
-    updateMetrics();
-    logEl.innerHTML = "Ready — click <strong>+1 Req</strong> or <strong>Run 30-Req Burst</strong> to compare cache policies.";
-  };
-
-  stepBtn.addEventListener("click", stepRequest);
-  resetBtn.addEventListener("click", resetSim);
-  policySelect.addEventListener("change", resetSim);
-  workloadSelect.addEventListener("change", resetSim);
-  burstBtn.addEventListener("click", () => {
-    if (burstTimer) return;
-    let remaining = 30;
-    burstTimer = window.setInterval(() => {
-      stepRequest();
-      remaining -= 1;
-      if (remaining <= 0) {
-        window.clearInterval(burstTimer);
-        burstTimer = 0;
-      }
-    }, 55);
-  });
-
-  renderSlots();
-  updateMetrics();
+  const termCopyBtn = document.querySelector("[data-terminal-copy]");
+  if (termCopyBtn) {
+    termCopyBtn.addEventListener("click", () => {
+      const text = Array.from(termScreen.querySelectorAll(".term-line"))
+        .map((el) => el.textContent)
+        .join("\n");
+      if (text) copyText(text, "Copied terminal output");
+    });
+  }
 }
