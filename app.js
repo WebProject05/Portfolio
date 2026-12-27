@@ -421,6 +421,7 @@ if (headerActions) {
     { group: "Projects", icon: "ri-shield-keyhole-line", label: "AuthForge", hint: "Node.js · RBAC Auth API", action: () => { navigateTo(`${rootPath}projects/#authforge`); } },
     { group: "Actions", icon: "ri-contrast-2-line", label: "Toggle theme", hint: "T", action: () => { toggleTheme(); } },
     { group: "Actions", icon: "ri-file-copy-line", label: "Copy email address", hint: "prabhavasantosh.c24@iiits.in", action: () => { copyText("prabhavasantosh.c24@iiits.in", "Copied prabhavasantosh.c24@iiits.in"); } },
+    { group: "Links", icon: "ri-checkbox-multiple-line", label: "Grump — Habit Tracker", hint: "grump-pink.vercel.app", action: () => { window.open("https://grump-pink.vercel.app/", "_blank", "noreferrer"); } },
     { group: "Links", icon: "ri-github-line", label: "GitHub profile", hint: "@WebProject05", action: () => { window.open("https://github.com/WebProject05", "_blank", "noreferrer"); } },
     { group: "Links", icon: "ri-linkedin-line", label: "LinkedIn", hint: "Connect", action: () => { window.open("https://www.linkedin.com/in/chopperla-santosh-29835431b/", "_blank", "noreferrer"); } },
     { group: "Links", icon: "ri-medium-line", label: "Medium", hint: "Articles", action: () => { window.open("https://medium.com/@ch.santosh2021", "_blank", "noreferrer"); } }
@@ -545,7 +546,7 @@ if (headerActions) {
 }
 
 // --- Scroll Reveal & Count-Up ---
-const revealSelector = ".hero, .signal-row, .project-card, .toolkit-group, .closing-card, .contact-banner, .page-hero, .project-detail, .writing-entry, .writing-aside, .contact-panel";
+const revealSelector = ".hero, .signal-row, .project-card, .tool-spotlight, .toolkit-group, .closing-card, .contact-banner, .page-hero, .project-detail, .writing-entry, .writing-aside, .contact-panel";
 const revealTargets = document.querySelectorAll(revealSelector);
 const countTargets = document.querySelectorAll("[data-count-up]");
 
@@ -600,7 +601,7 @@ if (topicPills.length && writingEntries.length) {
 
 // --- Spring-Interpolated 3D Card Tilt Physics ---
 if (!prefersReducedMotion && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-  const cardSelector = ".project-card, .closing-card, .writing-entry, .contact-panel";
+  const cardSelector = ".project-card, .tool-spotlight, .closing-card, .writing-entry, .contact-panel";
   const panelSelector = ".hero, .signal-row, .contributions-panel, .contact-banner, .page-hero, .project-detail, .writing-aside";
 
   const attachTilt = (surface, maxTilt, lift, scale) => {
