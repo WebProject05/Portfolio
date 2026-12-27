@@ -1499,10 +1499,16 @@ html.dark body.motion-ready .tilt-surface.is-tilting {
   opacity: 1;
 }
 
-/* Radial Theme View Transition */
+/* Smooth Theme View Transition */
+html.is-theme-transitioning *,
+html.is-theme-transitioning *::before,
+html.is-theme-transitioning *::after {
+  transition: none !important;
+}
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation: none;
+  animation-duration: .5s;
+  animation-timing-function: cubic-bezier(.4, 0, .2, 1);
   mix-blend-mode: normal;
 }
 ::view-transition-new(root) {

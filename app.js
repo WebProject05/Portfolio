@@ -48,7 +48,7 @@ window.addEventListener("pageshow", () => {
   }
 });
 
-const toggleTheme = (event) => {
+const toggleTheme = () => {
   const applyTheme = () => {
     document.documentElement.classList.toggle("dark");
     localStorage.setItem("portfolio-theme", document.documentElement.classList.contains("dark") ? "dark" : "light");
@@ -60,25 +60,11 @@ const toggleTheme = (event) => {
     return;
   }
 
-  let x = window.innerWidth / 2;
-  let y = 32;
-  if (event && typeof event.clientX === "number" && (event.clientX || event.clientY)) {
-    x = event.clientX;
-    y = event.clientY;
-  } else if (themeToggle) {
-    const rect = themeToggle.getBoundingClientRect();
-    x = rect.left + rect.width / 2;
-    y = rect.top + rect.height / 2;
-  }
-
-  const endRadius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+  document.documentElement.classList.add("is-theme-transitioning");
   const transition = document.startViewTransition(applyTheme);
-  transition.ready.then(() => {
-    document.documentElement.animate(
-      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${endRadius}px at ${x}px ${y}px)`] },
-      { duration: 950, easing: "cubic-bezier(.22, 1, .36, 1)", pseudoElement: "::view-transition-new(root)" }
-    );
-  }).catch(() => {});
+  transition.finished.finally(() => {
+    document.documentElement.classList.remove("is-theme-transitioning");
+  });
 };
 
 const themeToggle = document.querySelector("[data-theme-toggle]");
