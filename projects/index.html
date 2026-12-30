@@ -15,6 +15,9 @@
     if (darkTheme) {
       document.documentElement.classList.add("dark");
     }
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.documentElement.classList.add("motion-ready");
+    }
     document.querySelector('meta[name="theme-color"]').content = darkTheme ? "#0a0a0a" : "#f7f7f5";
   </script>
   <link rel="canonical" href="./">
@@ -38,6 +41,7 @@
         <a class="nav-link" href="../contact/">Contact</a>
       </nav>
       <div class="header-actions">
+        <button class="cmd-trigger" type="button" data-cmd-trigger aria-label="Open command palette"><i class="ri-search-line" aria-hidden="true"></i><span>Menu</span><kbd>Ctrl K</kbd></button>
         <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme"><i class="ri-moon-line" aria-hidden="true"></i></button>
         <a class="header-cta" href="mailto:prabhavasantosh.c24@iiits.in">Let’s talk <i class="ri-arrow-up-right-line" aria-hidden="true"></i></a>
       </div>
@@ -79,6 +83,12 @@
             <a class="detail-github" href="https://github.com/WebProject05/Gork" target="_blank" rel="noreferrer">View on GitHub <i class="ri-arrow-up-right-line" aria-hidden="true"></i></a>
           </div>
           <p class="detail-summary">Gork is a Go-based HTTP/HTTPS load-testing tool that measures server capacity while showing where time is spent in each request. Its load generator is designed to stay fast and predictable under pressure.</p>
+          <div class="arch-flow" aria-label="Gork architecture flow">
+            <span class="arch-node">Goroutine Pool</span><span class="arch-arrow">→</span>
+            <span class="arch-node">sync.Pool + Keep-Alive</span><span class="arch-arrow">→</span>
+            <span class="arch-node">httptrace Phases</span><span class="arch-arrow">→</span>
+            <span class="arch-node arch-node-accent">Log Histogram (0 alloc)</span>
+          </div>
           <div class="detail-columns">
             <div>
               <h3>How it works</h3>
@@ -103,6 +113,12 @@
             <a class="detail-github" href="https://github.com/WebProject05/CachingSim" target="_blank" rel="noreferrer">View on GitHub <i class="ri-arrow-up-right-line" aria-hidden="true"></i></a>
           </div>
           <p class="detail-summary">AdaLife models edge caches serving files close to users. A high-throughput Go simulator handles cache state and request traffic; a Python/PyTorch SMDP-DDQL agent makes cache-admission decisions over gRPC and Protocol Buffers.</p>
+          <div class="arch-flow" aria-label="AdaLife architecture flow">
+            <span class="arch-node">Go Cache Engine</span><span class="arch-arrow">⇄</span>
+            <span class="arch-node">gRPC + Protobuf</span><span class="arch-arrow">⇄</span>
+            <span class="arch-node">PyTorch SMDP-DDQL</span><span class="arch-arrow">→</span>
+            <span class="arch-node arch-node-accent">Admission &amp; Lease</span>
+          </div>
           <div class="detail-columns">
             <div>
               <h3>Cache design</h3>
@@ -128,6 +144,12 @@
             <a class="detail-github" href="https://github.com/WebProject05/GoP2P" target="_blank" rel="noreferrer">View on GitHub <i class="ri-arrow-up-right-line" aria-hidden="true"></i></a>
           </div>
           <p class="detail-summary">GoP2P is a Go application for group chat, private messages, and direct file transfers. A signaling server introduces peers to one another; chat connections then run directly between peers over TCP.</p>
+          <div class="arch-flow" aria-label="GoP2P architecture flow">
+            <span class="arch-node">Peer A</span><span class="arch-arrow">⇄</span>
+            <span class="arch-node">Signaling Discovery</span><span class="arch-arrow">→</span>
+            <span class="arch-node">P-256 ECDH</span><span class="arch-arrow">→</span>
+            <span class="arch-node arch-node-accent">Direct TCP (AES-256-GCM)</span>
+          </div>
           <div class="detail-columns">
             <div>
               <h3>Peer connections</h3>
@@ -152,6 +174,12 @@
             <a class="detail-github" href="https://github.com/WebProject05" target="_blank" rel="noreferrer">GitHub profile <i class="ri-arrow-up-right-line" aria-hidden="true"></i></a>
           </div>
           <p class="detail-summary">AuthForge provides a REST API for the core account lifecycle: registration, login, token refresh, and logout, built with Node.js, Express, and MongoDB.</p>
+          <div class="arch-flow" aria-label="AuthForge architecture flow">
+            <span class="arch-node">REST Client</span><span class="arch-arrow">→</span>
+            <span class="arch-node">Express + JWT</span><span class="arch-arrow">→</span>
+            <span class="arch-node">RBAC Middleware</span><span class="arch-arrow">→</span>
+            <span class="arch-node arch-node-accent">MongoDB + Cloudinary</span>
+          </div>
           <div class="detail-columns">
             <div>
               <h3>Access control</h3>

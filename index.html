@@ -15,6 +15,9 @@
     if (darkTheme) {
       document.documentElement.classList.add("dark");
     }
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.documentElement.classList.add("motion-ready");
+    }
     document.querySelector('meta[name="theme-color"]').content = darkTheme ? "#0a0a0a" : "#f7f7f5";
   </script>
   <link rel="canonical" href="./">
@@ -38,6 +41,7 @@
         <a class="nav-link" href="contact/">Contact</a>
       </nav>
       <div class="header-actions">
+        <button class="cmd-trigger" type="button" data-cmd-trigger aria-label="Open command palette"><i class="ri-search-line" aria-hidden="true"></i><span>Menu</span><kbd>Ctrl K</kbd></button>
         <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme"><i class="ri-moon-line" aria-hidden="true"></i></button>
         <a class="header-cta" href="mailto:prabhavasantosh.c24@iiits.in">Let’s talk <i class="ri-arrow-up-right-line" aria-hidden="true"></i></a>
       </div>
@@ -135,7 +139,7 @@
         <div class="project-grid">
           <article class="project-card project-featured">
             <a class="project-card-link" href="projects/#gork" aria-label="Read more about Gork"></a>
-            <div class="project-topline"><span class="project-index">01 / PERFORMANCE</span><div class="project-card-actions"><button class="project-specs-btn" type="button" data-project-specs="gork">Specs</button><a class="project-out" href="https://github.com/WebProject05/Gork" target="_blank" rel="noreferrer" aria-label="View Gork on GitHub"><i class="ri-arrow-up-right-line" aria-hidden="true"></i></a></div></div>
+            <div class="project-topline"><span class="project-index">01 / PERFORMANCE</span><div class="project-card-actions"><span class="repo-stars" data-repo-stars="WebProject05/Gork" hidden></span><button class="project-specs-btn" type="button" data-project-specs="gork">Specs</button><a class="project-out" href="https://github.com/WebProject05/Gork" target="_blank" rel="noreferrer" aria-label="View Gork on GitHub"><i class="ri-arrow-up-right-line" aria-hidden="true"></i></a></div></div>
             <h3>Gork</h3>
             <p class="project-kicker">Distributed API load testing &amp; telemetry CLI</p>
             <p class="project-copy">A Go load-testing CLI built for high throughput, precise latency breakdowns, and constant-memory profiling.</p>
@@ -143,7 +147,7 @@
           </article>
           <article class="project-card project-green">
             <a class="project-card-link" href="projects/#adalife" aria-label="Read more about AdaLife"></a>
-            <div class="project-topline"><span class="project-index">02 / DISTRIBUTED SYSTEMS</span><div class="project-card-actions"><button class="project-specs-btn" type="button" data-project-specs="adalife">Specs</button><a class="project-out" href="https://github.com/WebProject05/CachingSim" target="_blank" rel="noreferrer" aria-label="View AdaLife on GitHub"><i class="ri-arrow-up-right-line" aria-hidden="true"></i></a></div></div>
+            <div class="project-topline"><span class="project-index">02 / DISTRIBUTED SYSTEMS</span><div class="project-card-actions"><span class="repo-stars" data-repo-stars="WebProject05/CachingSim" hidden></span><button class="project-specs-btn" type="button" data-project-specs="adalife">Specs</button><a class="project-out" href="https://github.com/WebProject05/CachingSim" target="_blank" rel="noreferrer" aria-label="View AdaLife on GitHub"><i class="ri-arrow-up-right-line" aria-hidden="true"></i></a></div></div>
             <h3>AdaLife</h3>
             <p class="project-kicker">Go edge-cache simulator + Python reinforcement-learning agent</p>
             <p class="project-copy">An edge-caching simulator combining a fast Go engine with a PyTorch agent over gRPC.</p>
@@ -151,7 +155,7 @@
           </article>
           <article class="project-card project-blue">
             <a class="project-card-link" href="projects/#gop2p" aria-label="Read more about GoP2P"></a>
-            <div class="project-topline"><span class="project-index">03 / NETWORKING</span><div class="project-card-actions"><button class="project-specs-btn" type="button" data-project-specs="gop2p">Specs</button><a class="project-out" href="https://github.com/WebProject05/GoP2P" target="_blank" rel="noreferrer" aria-label="View GoP2P on GitHub"><i class="ri-arrow-up-right-line" aria-hidden="true"></i></a></div></div>
+            <div class="project-topline"><span class="project-index">03 / NETWORKING</span><div class="project-card-actions"><span class="repo-stars" data-repo-stars="WebProject05/GoP2P" hidden></span><button class="project-specs-btn" type="button" data-project-specs="gop2p">Specs</button><a class="project-out" href="https://github.com/WebProject05/GoP2P" target="_blank" rel="noreferrer" aria-label="View GoP2P on GitHub"><i class="ri-arrow-up-right-line" aria-hidden="true"></i></a></div></div>
             <h3>GoP2P</h3>
             <p class="project-kicker">Peer-to-peer mesh chat &amp; direct file transfer</p>
             <p class="project-copy">A Go mesh-chat and file-sharing tool with signaling-based discovery and direct peer connections.</p>
@@ -250,6 +254,12 @@
           <p>Consolation Prize for engineering EDA pipelines and preprocessing geospatial data for an MoE landslide prediction model.</p>
           <span class="award-note">Sentinel imagery · rainfall · soil moisture</span>
         </article>
+      </section>
+
+      <section class="now-strip" aria-label="Current focus">
+        <div class="now-item"><span class="now-label"><span class="status-dot" aria-hidden="true"></span> BUILDING</span><strong>High-throughput Go tooling &amp; web apps</strong></div>
+        <div class="now-item"><span class="now-label">EXPLORING</span><strong>Raft consensus &amp; RL-guided caching</strong></div>
+        <div class="now-item"><span class="now-label">OPEN TO</span><strong>Backend &amp; systems internships</strong></div>
       </section>
 
       <section class="contact-banner">

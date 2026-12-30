@@ -366,15 +366,13 @@ window.addEventListener("load", scheduleProgressUpdate, { once: true });
 scheduleProgressUpdate();
 
 // --- Command Palette (Ctrl+K / Cmd+K) ---
-const headerActions = document.querySelector(".header-actions");
-if (headerActions) {
+const cmdTrigger = document.querySelector("[data-cmd-trigger]");
+if (cmdTrigger) {
   const isMac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
-  const cmdTrigger = document.createElement("button");
-  cmdTrigger.type = "button";
-  cmdTrigger.className = "cmd-trigger";
-  cmdTrigger.setAttribute("aria-label", "Open command palette");
-  cmdTrigger.innerHTML = `<i class="ri-search-line" aria-hidden="true"></i><span>Menu</span><kbd>${isMac ? "⌘K" : "Ctrl K"}</kbd>`;
-  headerActions.prepend(cmdTrigger);
+  const kbdEl = cmdTrigger.querySelector("kbd");
+  if (isMac && kbdEl) {
+    kbdEl.textContent = "⌘K";
+  }
 
   const overlay = document.createElement("div");
   overlay.className = "cmd-overlay";
@@ -532,7 +530,7 @@ if (headerActions) {
 }
 
 // --- Scroll Reveal & Count-Up ---
-const revealSelector = ".hero, .signal-row, .project-card, .tool-spotlight, .toolkit-group, .closing-card, .contact-banner, .page-hero, .project-detail, .writing-entry, .writing-aside, .contact-panel";
+const revealSelector = ".hero, .signal-row, .contributions-panel, .section-heading, .project-card, .tool-spotlight, .lab-shell, .toolkit-group, .closing-card, .now-item, .contact-banner, .page-hero, .project-detail, .writing-entry, .writing-aside, .contact-panel";
 const revealTargets = document.querySelectorAll(revealSelector);
 const countTargets = document.querySelectorAll("[data-count-up]");
 
@@ -587,7 +585,7 @@ if (topicPills.length && writingEntries.length) {
 
 // --- Spring-Interpolated 3D Card Tilt Physics ---
 if (!prefersReducedMotion && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-  const cardSelector = ".project-card, .tool-spotlight, .closing-card, .writing-entry, .contact-panel";
+  const cardSelector = ".project-card, .tool-spotlight, .closing-card, .now-item, .writing-entry, .contact-panel";
   const panelSelector = ".hero, .signal-row, .contributions-panel, .contact-banner, .page-hero, .project-detail, .writing-aside";
 
   const attachTilt = (surface, maxTilt, lift, scale) => {
@@ -668,11 +666,16 @@ if (!prefersReducedMotion && window.matchMedia("(hover: hover) and (pointer: fin
 if (!prefersReducedMotion && "IntersectionObserver" in window && revealTargets.length) {
   revealTargets.forEach((element) => {
     const siblings = Array.from(element.parentElement.children).filter((sibling) => sibling.matches(revealSelector));
-    element.style.setProperty("--reveal-delay", `${Math.min(siblings.indexOf(element), 4) * 80}ms`);
+    element.style.setProperty("--reveal-delay", `${Math.min(siblings.indexOf(element), 4) * 70}ms`);
     element.classList.add("reveal");
+
+    if (element.classList.contains("toolkit-group")) {
+      element.querySelectorAll(".skill-pill").forEach((pill, idx) => {
+        pill.style.setProperty("--pill-delay", `${idx * 35}ms`);
+      });
+    }
   });
 
-  document.body.classList.add("motion-ready");
   const revealObserver = new IntersectionObserver((entries, observer) => {
     entries.forEach((entry) => {
       if (entry.isIntersecting) {
@@ -680,7 +683,7 @@ if (!prefersReducedMotion && "IntersectionObserver" in window && revealTargets.l
         observer.unobserve(entry.target);
       }
     });
-  }, { rootMargin: "0px 0px -35px 0px", threshold: 0.08 });
+  }, { rootMargin: "0px 0px -45px 0px", threshold: 0.12 });
 
   revealTargets.forEach((element) => revealObserver.observe(element));
 }
@@ -710,6 +713,35 @@ if (!prefersReducedMotion && window.matchMedia("(hover: hover) and (pointer: fin
   }, { passive: true });
 }
 
+// --- Live GitHub Repo Stars (Session Cached) ---
+const repoStarEls = document.querySelectorAll("[data-repo-stars]");
+if (repoStarEls.length) {
+  repoStarEls.forEach(async (el) => {
+    const repo = el.dataset.repoStars;
+    if (!repo) return;
+    const cacheKey = `gh-stars:${repo}`;
+    try {
+      let stars = sessionStorage.getItem(cacheKey);
+      if (stars === null) {
+        const res = await fetch(`https://api.github.com/repos/${repo}`, {
+          headers: { Accept: "application/vnd.github+json" }
+        });
+        if (!res.ok) return;
+        const json = await res.json();
+        if (typeof json.stargazers_count !== "number") return;
+        stars = String(json.stargazers_count);
+        sessionStorage.setItem(cacheKey, stars);
+      }
+      if (Number(stars) > 0) {
+        el.innerHTML = `<i class="ri-star-fill" aria-hidden="true"></i>${stars}`;
+        el.hidden = false;
+      }
+    } catch {
+      // Fail silently when offline or rate-limited
+    }
+  });
+}
+
 // --- Project Quick Specs Modal ---
 const specsButtons = document.querySelectorAll("[data-project-specs]");
 if (specsButtons.length) {
@@ -728,6 +760,7 @@ if (specsButtons.length) {
         "Online 1,000-bucket logarithmic latency histogram with zero heap allocations.",
         "Per-phase httptrace breakdown: DNS, TCP, TLS, TTFB, and transfer time."
       ],
+      code: `// Zero-allocation phase timing via httptrace\ntrace := &httptrace.ClientTrace{\n  DNSStart: func(_ httptrace.DNSStartInfo) { t0 = time.Now() },\n  GotFirstResponseByte: func() {\n    hist.Record(time.Since(t0).Nanoseconds()) // 27 ns/op\n  },\n}`,
       github: "https://github.com/WebProject05/Gork",
       caseStudy: "projects/#gork"
     },
@@ -745,6 +778,7 @@ if (specsButtons.length) {
         "O(1) 12-feature state vector sent from Go engine to PyTorch SMDP-DDQL over gRPC.",
         "Increased total utility by 66% and cut eviction churn by 36.3% vs DDQL baseline."
       ],
+      code: `// Compact 12-feature O(1) state sent over gRPC\nresp, err := rlClient.Decide(ctx, &pb.CacheState{\n  HitRate:       cache.RollingHitRate(),\n  BytePressure:  cache.UsedBytesRatio(),\n  ItemUtility:   item.Freq / math.Log2(item.Size + 2),\n})`,
       github: "https://github.com/WebProject05/CachingSim",
       caseStudy: "projects/#adalife"
     },
@@ -762,6 +796,7 @@ if (specsButtons.length) {
         "Custom handshake derives per-connection shared secrets for encrypted messaging.",
         "Goroutines + RWMutex manage concurrent peer sessions and room state safely."
       ],
+      code: `// Per-peer P-256 ECDH + AES-256-GCM session key\nshared, err := privKey.ECDH(peerPubKey)\naead, err := cipher.NewGCM(aes.NewCipher(sha256Key(shared)))\nciphertext := aead.Seal(nil, nonce, msg, nil)`,
       github: "https://github.com/WebProject05/GoP2P",
       caseStudy: "projects/#gop2p"
     },
@@ -779,6 +814,7 @@ if (specsButtons.length) {
         "Reusable middleware-based role checks for admin, moderator, and user routes.",
         "Media handling via Cloudinary with automated CI/CD deployment on Render."
       ],
+      code: `// Reusable RBAC middleware guard\nconst requireRole = (...roles) => (req, res, next) => {\n  if (!roles.includes(req.user?.role)) {\n    return res.status(403).json({ error: "Forbidden" });\n  }\n  next();\n};`,
       github: "https://github.com/WebProject05",
       caseStudy: "projects/#authforge"
     }
@@ -796,8 +832,18 @@ if (specsButtons.length) {
         <button class="specs-close" type="button" data-specs-close aria-label="Close specs"><i class="ri-close-line" aria-hidden="true"></i></button>
       </div>
       <p class="specs-kicker" data-specs-kicker></p>
-      <div class="specs-metrics" data-specs-metrics></div>
-      <ul class="specs-list" data-specs-list></ul>
+      <div class="specs-tabs" role="tablist">
+        <button class="specs-tab is-active" type="button" data-specs-tab="overview">Overview</button>
+        <button class="specs-tab" type="button" data-specs-tab="code">Snippet</button>
+      </div>
+      <div data-specs-panel="overview">
+        <div class="specs-metrics" data-specs-metrics></div>
+        <ul class="specs-list" data-specs-list></ul>
+      </div>
+      <div class="specs-code-wrap" data-specs-panel="code" hidden>
+        <button class="copy-btn specs-code-copy" type="button" data-specs-copy><i class="ri-file-copy-line" aria-hidden="true"></i> Copy</button>
+        <pre class="specs-code" data-specs-code></pre>
+      </div>
       <div class="specs-footer">
         <a class="detail-github" data-specs-github target="_blank" rel="noreferrer">GitHub <i class="ri-arrow-up-right-line" aria-hidden="true"></i></a>
         <a class="button button-dark" data-specs-study>Full case study <i class="ri-arrow-right-line" aria-hidden="true"></i></a>
@@ -815,6 +861,23 @@ if (specsButtons.length) {
     if (event.key === "Escape" && specsOverlay.classList.contains("is-open")) closeSpecs();
   });
 
+  const switchSpecsTab = (tabName) => {
+    specsOverlay.querySelectorAll("[data-specs-tab]").forEach((t) => {
+      t.classList.toggle("is-active", t.dataset.specsTab === tabName);
+    });
+    specsOverlay.querySelectorAll("[data-specs-panel]").forEach((p) => {
+      p.hidden = p.dataset.specsPanel !== tabName;
+    });
+  };
+
+  specsOverlay.querySelectorAll("[data-specs-tab]").forEach((tab) => {
+    tab.addEventListener("click", () => switchSpecsTab(tab.dataset.specsTab));
+  });
+  specsOverlay.querySelector("[data-specs-copy]").addEventListener("click", () => {
+    const code = specsOverlay.querySelector("[data-specs-code]").textContent;
+    if (code) copyText(code, "Copied code snippet");
+  });
+
   specsButtons.forEach((btn) => {
     btn.addEventListener("click", (event) => {
       event.preventDefault();
@@ -822,6 +885,7 @@ if (specsButtons.length) {
       const data = projectSpecs[btn.dataset.projectSpecs];
       if (!data) return;
 
+      switchSpecsTab("overview");
       specsOverlay.querySelector("[data-specs-eyebrow]").textContent = data.eyebrow;
       specsOverlay.querySelector("[data-specs-title]").textContent = data.title;
       specsOverlay.querySelector("[data-specs-kicker]").textContent = data.kicker;
@@ -831,6 +895,7 @@ if (specsButtons.length) {
       specsOverlay.querySelector("[data-specs-list]").innerHTML = data.points
         .map((pt) => `<li>${pt}</li>`)
         .join("");
+      specsOverlay.querySelector("[data-specs-code]").textContent = data.code;
       specsOverlay.querySelector("[data-specs-github]").href = data.github;
       specsOverlay.querySelector("[data-specs-study]").href = data.caseStudy;
       specsOverlay.classList.add("is-open");
@@ -1158,14 +1223,142 @@ if (!prefersReducedMotion && window.matchMedia("(hover: hover) and (pointer: fin
   });
 })();
 
-// --- Hash Target Flash ---
+// --- Hash Target Flash & Reveal ---
 const flashTarget = () => {
   if (!window.location.hash) return;
   const target = document.querySelector(window.location.hash);
   if (!target) return;
+  target.classList.add("is-visible");
   target.classList.remove("is-target-flash");
   void target.offsetWidth;
   target.classList.add("is-target-flash");
 };
 window.addEventListener("hashchange", flashTarget);
 window.addEventListener("load", flashTarget, { once: true });
+
+
+// --- Animated Background Grid Pulses ---
+if (!prefersReducedMotion) {
+  const canvas = document.createElement("canvas");
+  canvas.className = "bg-network";
+  canvas.setAttribute("aria-hidden", "true");
+  document.body.prepend(canvas);
+
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    const GRID = 40;
+    const PULSE_COUNT = 22;
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let accentColor = "#a7c993";
+    let pulses = [];
+    let rafId = 0;
+
+    const readAccent = () => {
+      const val = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+      if (val) accentColor = val;
+    };
+
+    const spawnPulse = (randomProgress = false) => {
+      const horizontal = Math.random() > 0.45;
+      const maxCols = Math.max(1, Math.floor(width / GRID));
+      const maxRows = Math.max(1, Math.floor(height / GRID));
+      const lane = horizontal
+        ? Math.floor(Math.random() * maxRows) * GRID
+        : Math.floor(Math.random() * maxCols) * GRID;
+      const dir = Math.random() > 0.5 ? 1 : -1;
+      const limit = horizontal ? width : height;
+      const speed = 0.8 + Math.random() * 1.1;
+      const length = 90 + Math.random() * 100;
+      const pos = randomProgress
+        ? Math.random() * limit
+        : (dir === 1 ? -length : limit + length);
+
+      return { horizontal, lane, dir, pos, speed, length, alpha: 0.45 + Math.random() * 0.3 };
+    };
+
+    const resize = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      readAccent();
+      if (!pulses.length) {
+        pulses = Array.from({ length: PULSE_COUNT }, () => spawnPulse(true));
+      }
+    };
+
+    const draw = () => {
+      ctx.clearRect(0, 0, width, height);
+
+      for (let i = 0; i < pulses.length; i += 1) {
+        const p = pulses[i];
+        p.pos += p.speed * p.dir;
+
+        const limit = p.horizontal ? width : height;
+        if ((p.dir === 1 && p.pos - p.length > limit) || (p.dir === -1 && p.pos + p.length < 0)) {
+          pulses[i] = spawnPulse(false);
+          continue;
+        }
+
+        const x1 = p.horizontal ? p.pos : p.lane;
+        const y1 = p.horizontal ? p.lane : p.pos;
+        const x2 = p.horizontal ? p.pos - p.length * p.dir : p.lane;
+        const y2 = p.horizontal ? p.lane : p.pos - p.length * p.dir;
+
+        const grad = ctx.createLinearGradient(x1, y1, x2, y2);
+        grad.addColorStop(0, accentColor);
+        grad.addColorStop(1, "transparent");
+
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        ctx.globalAlpha = Math.min(1, p.alpha * 1.35);
+        ctx.shadowColor = accentColor;
+        ctx.shadowBlur = 8;
+        ctx.fillStyle = accentColor;
+        ctx.beginPath();
+        ctx.arc(x1, y1, 2.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      rafId = window.requestAnimationFrame(draw);
+    };
+
+    const start = () => {
+      if (!rafId && !document.hidden) {
+        readAccent();
+        rafId = window.requestAnimationFrame(draw);
+      }
+    };
+
+    const stop = () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    window.addEventListener("resize", resize);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stop();
+      else start();
+    });
+    if (themeToggle) {
+      themeToggle.addEventListener("click", () => window.setTimeout(readAccent, 50));
+    }
+
+    resize();
+    start();
+  }
+}

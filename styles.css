@@ -259,6 +259,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
   min-height: 0;
   flex-wrap: wrap;
   align-items: flex-start;
+  justify-content: center;
   gap: 18px 34px;
   margin-top: 24px;
   padding-top: 17px;
@@ -269,7 +270,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
   width: 100%;
   max-width: 560px;
   align-items: center;
-  margin-bottom: 2px;
+  margin: 0 auto 2px;
 }
 .flow-node {
   display: inline-flex;
@@ -326,7 +327,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .flow-track:nth-child(4)::before,
 .flow-track:nth-child(4)::after { animation-delay: 1.35s; }
 .art-grid, .art-orbit, .art-core { display: none; }
-.art-group { position: static; display: grid; grid-template-columns: repeat(3, max-content); gap: 6px; }
+.art-group { position: static; display: grid; grid-template-columns: repeat(3, max-content); justify-items: center; gap: 6px; text-align: center; }
 .focus-group { grid-template-columns: repeat(2, max-content); }
 .art-group-title { grid-column: 1 / -1; color: var(--muted); font: 500 .56rem var(--mono); letter-spacing: .08em; }
 .language-chip {
@@ -648,45 +649,77 @@ body, body * {
 .project-card, .writing-entry {
   transition: color .75s ease, background-color .75s ease, border-color .75s ease;
 }
-body.motion-ready .reveal {
+html.motion-ready .hero,
+html.motion-ready .signal-row,
+html.motion-ready .contributions-panel,
+html.motion-ready .section-heading,
+html.motion-ready .project-card,
+html.motion-ready .tool-spotlight,
+html.motion-ready .lab-shell,
+html.motion-ready .toolkit-group,
+html.motion-ready .closing-card,
+html.motion-ready .now-item,
+html.motion-ready .contact-banner,
+html.motion-ready .page-hero,
+html.motion-ready .project-detail,
+html.motion-ready .writing-entry,
+html.motion-ready .writing-aside,
+html.motion-ready .contact-panel,
+html.motion-ready .reveal {
   opacity: 0;
   transform: translateY(16px);
-  transition: opacity .65s cubic-bezier(.2, .65, .25, 1), transform .65s cubic-bezier(.2, .65, .25, 1);
+  transition: opacity .6s cubic-bezier(.22, 1, .36, 1), transform .6s cubic-bezier(.22, 1, .36, 1);
   transition-delay: var(--reveal-delay, 0ms);
 }
-body.motion-ready .reveal.is-visible {
+html.motion-ready .hero.is-visible,
+html.motion-ready .signal-row.is-visible,
+html.motion-ready .contributions-panel.is-visible,
+html.motion-ready .section-heading.is-visible,
+html.motion-ready .project-card.is-visible,
+html.motion-ready .tool-spotlight.is-visible,
+html.motion-ready .lab-shell.is-visible,
+html.motion-ready .toolkit-group.is-visible,
+html.motion-ready .closing-card.is-visible,
+html.motion-ready .now-item.is-visible,
+html.motion-ready .contact-banner.is-visible,
+html.motion-ready .page-hero.is-visible,
+html.motion-ready .project-detail.is-visible,
+html.motion-ready .writing-entry.is-visible,
+html.motion-ready .writing-aside.is-visible,
+html.motion-ready .contact-panel.is-visible,
+html.motion-ready .reveal.is-visible {
   opacity: 1;
   transform: translateY(0);
 }
-body.motion-ready .hero.is-visible .identity,
-body.motion-ready .hero.is-visible h1,
-body.motion-ready .hero.is-visible .hero-lede,
-body.motion-ready .hero.is-visible .hero-actions,
-body.motion-ready .hero.is-visible .hero-meta,
-body.motion-ready .hero.is-visible .hero-art {
-  animation: hero-enter .7s cubic-bezier(.2, .65, .25, 1) both;
+html.motion-ready .hero.is-visible .identity-row,
+html.motion-ready .hero.is-visible h1,
+html.motion-ready .hero.is-visible .hero-lede,
+html.motion-ready .hero.is-visible .hero-actions,
+html.motion-ready .hero.is-visible .hero-meta,
+html.motion-ready .hero.is-visible .hero-art {
+  animation: hero-enter .65s cubic-bezier(.22, 1, .36, 1) both;
 }
-body.motion-ready .hero.is-visible .identity { animation-delay: .04s; }
-body.motion-ready .hero.is-visible h1 { animation-delay: .12s; }
-body.motion-ready .hero.is-visible .hero-lede { animation-delay: .2s; }
-body.motion-ready .hero.is-visible .hero-actions { animation-delay: .28s; }
-body.motion-ready .hero.is-visible .hero-meta { animation-delay: .36s; }
-body.motion-ready .hero.is-visible .hero-art { animation-delay: .44s; }
-body.motion-ready .hero.is-visible .language-chip,
-body.motion-ready .hero.is-visible .concept-chip {
+html.motion-ready .hero.is-visible .identity-row { animation-delay: .04s; }
+html.motion-ready .hero.is-visible h1 { animation-delay: .1s; }
+html.motion-ready .hero.is-visible .hero-lede { animation-delay: .16s; }
+html.motion-ready .hero.is-visible .hero-actions { animation-delay: .22s; }
+html.motion-ready .hero.is-visible .hero-meta { animation-delay: .28s; }
+html.motion-ready .hero.is-visible .hero-art { animation-delay: .34s; }
+html.motion-ready .hero.is-visible .language-chip,
+html.motion-ready .hero.is-visible .concept-chip {
   animation: chip-drift 5s ease-in-out infinite;
 }
-body.motion-ready .hero.is-visible .language-chip:nth-of-type(2) { animation-delay: -1s; }
-body.motion-ready .hero.is-visible .language-chip:nth-of-type(3) { animation-delay: -2.4s; }
-body.motion-ready .hero.is-visible .language-chip:nth-of-type(4) { animation-delay: -3.2s; }
-body.motion-ready .hero.is-visible .concept-chip:nth-of-type(2) { animation-delay: -1.7s; }
-body.motion-ready .hero.is-visible .concept-chip:nth-of-type(3) { animation-delay: -3s; }
-body.motion-ready .hero.is-visible .system-flow { animation: hero-enter .7s cubic-bezier(.2, .65, .25, 1) .48s both; }
-body.motion-ready .project-detail.is-visible::before,
-body.motion-ready .page-hero.is-visible::before,
-body.motion-ready .writing-entry.is-visible::before,
-body.motion-ready .writing-aside.is-visible::before,
-body.motion-ready .contact-panel.is-visible::before {
+html.motion-ready .hero.is-visible .language-chip:nth-of-type(2) { animation-delay: -1s; }
+html.motion-ready .hero.is-visible .language-chip:nth-of-type(3) { animation-delay: -2.4s; }
+html.motion-ready .hero.is-visible .language-chip:nth-of-type(4) { animation-delay: -3.2s; }
+html.motion-ready .hero.is-visible .concept-chip:nth-of-type(2) { animation-delay: -1.7s; }
+html.motion-ready .hero.is-visible .concept-chip:nth-of-type(3) { animation-delay: -3s; }
+html.motion-ready .hero.is-visible .system-flow { animation: hero-enter .65s cubic-bezier(.22, 1, .36, 1) .38s both; }
+html.motion-ready .project-detail.is-visible::before,
+html.motion-ready .page-hero.is-visible::before,
+html.motion-ready .writing-entry.is-visible::before,
+html.motion-ready .writing-aside.is-visible::before,
+html.motion-ready .contact-panel.is-visible::before {
   animation: detail-trace .95s ease-out var(--reveal-delay, 0ms) both;
 }
 .tilt-surface {
@@ -708,7 +741,7 @@ body.motion-ready .contact-panel.is-visible::before {
 .tilt-surface:hover::after,
 .tilt-surface.is-tilting::after { opacity: 1; }
 .tilt-surface.is-tilting,
-body.motion-ready .tilt-surface.is-tilting {
+html.motion-ready .tilt-surface.is-tilting {
   transition: border-color .18s ease, background-color .75s ease, color .75s ease !important;
   transform: perspective(1050px) translate3d(0, var(--lift, -4px), 0) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
   box-shadow:
@@ -716,13 +749,13 @@ body.motion-ready .tilt-surface.is-tilting {
     0 0 0 1px color-mix(in srgb, var(--accent) 26%, transparent);
 }
 html.dark .tilt-surface.is-tilting,
-html.dark body.motion-ready .tilt-surface.is-tilting {
+html.dark.motion-ready .tilt-surface.is-tilting {
   box-shadow:
     var(--shadow-x, 0px) var(--shadow-y, 22px) 44px -10px rgb(0 0 0 / 55%),
     0 0 24px -6px color-mix(in srgb, var(--accent) 22%, transparent);
 }
 .tilt-surface:not(.is-tilting) {
-  transition: transform .42s cubic-bezier(.22, 1, .36, 1), box-shadow .32s ease, border-color .22s ease, background-color .75s ease, color .75s ease;
+  transition: opacity .55s cubic-bezier(.22, 1, .36, 1), transform .42s cubic-bezier(.22, 1, .36, 1), box-shadow .32s ease, border-color .22s ease, background-color .75s ease, color .75s ease;
 }
 .button i, .text-link i, .header-cta i, .detail-github i {
   transition: transform .2s ease;
@@ -1038,10 +1071,12 @@ html.dark body.motion-ready .tilt-surface.is-tilting {
   display: flex;
   width: 100%;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   margin-top: -6px;
   color: var(--muted);
   font: 400 .58rem var(--mono);
+  text-align: center;
 }
 .flow-readout strong { color: var(--accent); font-weight: 500; }
 
@@ -1654,6 +1689,7 @@ html.is-theme-transitioning *::after {
 
 
 /* --- Feel Free to Use / Live Tool Spotlight --- */
+.free-tools { perspective: 1200px; }
 .tool-spotlight {
   position: relative;
   display: flex;
@@ -1665,7 +1701,6 @@ html.is-theme-transitioning *::after {
   border-radius: 13px;
   background-color: color-mix(in srgb, var(--surface) 92%, transparent);
   box-shadow: inset 0 1px 0 var(--depth-glint);
-  transition: border-color .22s ease, box-shadow .28s ease;
 }
 .tool-spotlight::before {
   position: absolute;
@@ -1722,4 +1757,199 @@ html.is-theme-transitioning *::after {
     align-items: center;
     justify-content: space-between;
   }
+}
+
+
+/* --- Architecture Flow (Projects Page) --- */
+.arch-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--paper) 65%, transparent);
+}
+.arch-node {
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 500 .56rem var(--mono);
+  transition: border-color .18s ease, transform .18s ease;
+}
+.arch-node:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+.arch-node-accent {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  background: var(--accent-soft);
+}
+.arch-arrow {
+  color: var(--accent);
+  font: 500 .66rem var(--mono);
+}
+
+/* --- Live Repo Stars Badge --- */
+.repo-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font: 500 .52rem var(--mono);
+}
+.repo-stars i { color: #eab308; font-size: .62rem; }
+
+/* --- Now Focus Micro-Strip --- */
+.now-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 26px;
+  perspective: 1200px;
+}
+.now-item {
+  padding: 13px 15px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  box-shadow: inset 0 1px 0 var(--depth-glint);
+}
+.now-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  color: var(--muted);
+  font: 500 .52rem var(--mono);
+  letter-spacing: .06em;
+}
+.now-item strong {
+  display: block;
+  font: 500 .74rem/1.45 var(--sans);
+  color: var(--ink);
+}
+
+/* --- Specs Modal Code Tab --- */
+.specs-tabs {
+  display: inline-flex;
+  gap: 4px;
+  margin-bottom: 12px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--paper) 60%, transparent);
+}
+.specs-tab {
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font: 500 .56rem var(--mono);
+  cursor: pointer;
+  transition: background-color .16s ease, color .16s ease;
+}
+.specs-tab.is-active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 10%);
+}
+.specs-code-wrap {
+  position: relative;
+  margin-bottom: 14px;
+}
+.specs-code {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--paper) 80%, transparent);
+  color: var(--ink);
+  font: 400 .64rem/1.6 var(--mono);
+  overflow-x: auto;
+  white-space: pre;
+}
+.specs-code-copy {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+
+@media (max-width: 640px) {
+  .now-strip { grid-template-columns: 1fr; }
+}
+
+
+/* --- New Animation Polish: Accent Shimmer & Cascading Skill Pills --- */
+.hero h1 .accent-text,
+.page-hero h1 .accent-text {
+  background: linear-gradient(
+    110deg,
+    var(--muted) 0%,
+    var(--muted) 38%,
+    var(--accent) 50%,
+    var(--muted) 62%,
+    var(--muted) 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: accent-shimmer 7s ease-in-out infinite;
+}
+@keyframes accent-shimmer {
+  0%, 100% { background-position: 100% 0; }
+  50% { background-position: 0% 0; }
+}
+
+html.motion-ready .toolkit-group:not(.is-visible) .skill-pill {
+  opacity: 0;
+  transform: translateY(6px) scale(.96);
+}
+html.motion-ready .toolkit-group.is-visible .skill-pill {
+  animation: pill-pop .42s cubic-bezier(.22, 1, .36, 1) var(--pill-delay, 0ms) both;
+}
+@keyframes pill-pop {
+  from { opacity: 0; transform: translateY(6px) scale(.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero h1 .accent-text,
+  .page-hero h1 .accent-text {
+    animation: none !important;
+    background: none;
+    color: var(--muted);
+  }
+  html.motion-ready .toolkit-group:not(.is-visible) .skill-pill,
+  html.motion-ready .toolkit-group.is-visible .skill-pill {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+}
+
+
+/* --- Animated Background Grid Network --- */
+.bg-network {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 1;
+  mask-image: radial-gradient(ellipse at 50% 35%, #000 0%, #000 78%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 35%, #000 0%, #000 78%, transparent 100%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .bg-network { display: none; }
 }
