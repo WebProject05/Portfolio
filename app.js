@@ -405,7 +405,7 @@ if (cmdTrigger) {
     { group: "Projects", icon: "ri-shield-keyhole-line", label: "AuthForge", hint: "Node.js · RBAC Auth API", action: () => { navigateTo(`${rootPath}projects/#authforge`); } },
     { group: "Actions", icon: "ri-contrast-2-line", label: "Toggle theme", hint: "T", action: () => { toggleTheme(); } },
     { group: "Actions", icon: "ri-file-copy-line", label: "Copy email address", hint: "prabhavasantosh.c24@iiits.in", action: () => { copyText("prabhavasantosh.c24@iiits.in", "Copied prabhavasantosh.c24@iiits.in"); } },
-    { group: "Links", icon: "ri-checkbox-multiple-line", label: "Grump — Habit Tracker", hint: "grump-pink.vercel.app", action: () => { window.open("https://grump-pink.vercel.app/", "_blank", "noreferrer"); } },
+    { group: "Links", icon: "ri-calendar-check-line", label: "KansoLog — Habit & Year Planner", hint: "kansolog.vercel.app", action: () => { window.open("https://kansolog.vercel.app/", "_blank", "noreferrer"); } },
     { group: "Links", icon: "ri-github-line", label: "GitHub profile", hint: "@WebProject05", action: () => { window.open("https://github.com/WebProject05", "_blank", "noreferrer"); } },
     { group: "Links", icon: "ri-linkedin-line", label: "LinkedIn", hint: "Connect", action: () => { window.open("https://www.linkedin.com/in/chopperla-santosh-29835431b/", "_blank", "noreferrer"); } },
     { group: "Links", icon: "ri-medium-line", label: "Medium", hint: "Articles", action: () => { window.open("https://medium.com/@ch.santosh2021", "_blank", "noreferrer"); } }
